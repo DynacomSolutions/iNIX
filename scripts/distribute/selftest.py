@@ -3,7 +3,7 @@
 
   python3 -I scripts/distribute/selftest.py      (also: dist.py --self-test)
 """
-import base64, contextlib, io, json, os, plistlib, shutil, stat, struct, subprocess, sys, tempfile, zlib
+import base64, contextlib, io, json, os, plistlib, shutil, stat, struct, subprocess, sys, tempfile, zipfile, zlib
 
 HERE = os.path.dirname(os.path.realpath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
@@ -62,6 +62,300 @@ def make_app(dest):
     app = os.path.join(dest, "LayoutDemo.app"); os.makedirs(app + "/Contents/MacOS")
     plistlib.dump({"CFBundleExecutable": "LayoutDemo", "CFBundleIdentifier": "dev.inix.layoutdemo796", "CFBundlePackageType": "APPL", "CFBundleName": "LayoutDemo"}, open(app + "/Contents/Info.plist", "wb"))
     open(app + "/Contents/MacOS/LayoutDemo", "w").write("#!/bin/sh\necho LayoutDemo fixture 796\n"); os.chmod(app + "/Contents/MacOS/LayoutDemo", 0o755); return app
+
+
+def watch_app(dest, watch_id="dev.inix.throwaway.watchkitapp"):
+    """mo-4zvmmv: a synthetic standalone watchOS app (load-command-only Mach-O, arm64 and arm64_32) with the committed watchos-lab icon."""
+    import common, watchcar
+    app = os.path.join(dest, "Solo.app"); os.makedirs(app)
+    car, partial = watchcar.compile_catalogues([os.path.join(REPO, "examples/watchos-lab/Assets.xcassets")], "10.0", "AppIcon", None, False, "watchos")
+    open(app + "/Assets.car", "wb").write(car)
+    open(app + "/Solo", "wb").write(common.make_fat([common.make_macho("watchos"), common.make_macho("watchos", cpu=(0x200000c, 1))]))
+    plistlib.dump({**partial, "CFBundleIdentifier": watch_id, "CFBundleExecutable": "Solo", "CFBundleName": "Solo", "CFBundlePackageType": "APPL",
+                   "CFBundleShortVersionString": "2.3", "CFBundleVersion": "45", "CFBundleSupportedPlatforms": ["WatchOS"], "DTPlatformName": "watchos",
+                   "DTPlatformVersion": "27.0", "DTSDKName": "watchos27.0", "MinimumOSVersion": "11.0", "UIDeviceFamily": [4], "WKApplication": True}, open(app + "/Info.plist", "wb"))
+    return app
+
+
+def watch_container_tests(d, go):
+    """mo-4zvmmv: the builder, every rule of watch-check (the accepted shape passes, one mutation per rule fails with that rule) and the export."""
+    import common, watch_container as W, export_archive as E, fake_apple
+    P = lambda *n: os.path.join(d, "watch", *n); os.makedirs(P("in"))
+    solo = watch_app(P("in")); stub = P("stub"); open(stub, "wb").write(common.make_macho("iphoneos", minos=(15, 0)))
+    app, arc, ipa = P("out/Solo.app"), P("out/Solo.xcarchive"), P("out/Solo.ipa")
+    build = ["watch-container", "--input", solo, "--stub", stub, "--out", app]
+    r, out, calls = go(build + ["--xcarchive", arc, "--ipa", ipa]); assert r == 0 and calls == [] and "dev.inix.throwaway with Watch/ app dev.inix.throwaway.watchkitapp" in out, out
+    root, inner = plistlib.load(open(app + "/Info.plist", "rb")), plistlib.load(open(app + "/Watch/Solo.app/Info.plist", "rb"))
+    assert root["ITSWatchOnlyContainer"] is True and root["LSApplicationLaunchProhibited"] is True and root["UIDeviceFamily"] == [1] and root["MinimumOSVersion"] == "15.0", root
+    assert (root["CFBundleShortVersionString"], root["CFBundleVersion"], root["DTPlatformName"], root["CFBundleSupportedPlatforms"]) == ("2.3", "45", "iphoneos", ["iPhoneOS"]) and root["DTXcodeBuild"], root
+    assert inner["WKWatchOnly"] is True and inner["UIDeviceFamily"] == [4] and inner["MinimumOSVersion"] == "11.0" and inner["DTXcode"] == root["DTXcode"], inner
+    names = zipfile.ZipFile(ipa).namelist()
+    assert {"Payload/Solo.app/Info.plist", "Payload/Solo.app/Watch/Solo.app/Info.plist", "Payload/Solo.app/Assets.car"} <= set(names), names
+    for art in (app, arc, ipa):
+        r, out, _ = go(["watch-check", "--path", art]); assert r == 0 and "FAIL" not in out and out.count("PASS ") == 22 and out.count("SKIP ") == 2, out
+    # an archive as input gives the same container
+    open(P("one.txt"), "w").write(f"watch-container --input {P('in/Solo.xcarchive')} --stub {stub} --out {P('b/Solo.app')}\nwatch-check --path {P('b/Solo.app')}\n")
+    W.write_archive(solo, P("in/Solo.xcarchive")); r, out, _ = go(["batch", "--file", P("one.txt"), "--mode", "validate"]); assert r == 0 and "2 step(s) passed" in out, out
+
+    # the shape Apple refused: a Payload that holds only the watch app
+    W.write_ipa(solo, P("refused.ipa")); r, out, _ = go(["watch-check", "--path", P("refused.ipa")])
+    assert r == 1 and all(f"FAIL {x}" in out for x in ("root-platform [90508]", "root-device-family [90100]", "root-launch-screen [90870]", "container-its-watch-only", "watch-folder")), out
+
+    def edit(rel, **kw):
+        def f(a):
+            p = os.path.join(a, rel, "Info.plist"); i = plistlib.load(open(p, "rb"))
+            for k, v in kw.items(): i.pop(k, None) if v is None else i.__setitem__(k, v)
+            plistlib.dump(i, open(p, "wb"))
+        return f
+    w = "Watch/Solo.app"
+    F = fake_apple.FakeAppleService(P("ca")); team = F.TEAM; dist, dist_pem = F.new_identity("distribution", "Watch"); made = {}
+    def profile(bid, kind="distribution", **kw):
+        k = (bid, kind, tuple(sorted(kw.items())))
+        if k not in made: made[k] = shutil.copy(F.download_profile(bid, kind, dist_pem, **kw), P(f"profile{len(made)}.mobileprovision"))
+        return made[k]
+    ids = {"": "dev.inix.throwaway", w: "dev.inix.throwaway.watchkitapp"}
+    def signed(a, rels=("", w), profiles=None):
+        for rel in rels:
+            b = os.path.join(a, rel); os.makedirs(b + "/_CodeSignature", exist_ok=True)
+            p = (profiles or {}).get(rel, profile(ids.get(rel, "none")))
+            if p: shutil.copy(p, b + "/embedded.mobileprovision")
+    mutations = {
+        "root-platform": edit("", DTPlatformName="watchos"), "root-device-family": edit("", UIDeviceFamily=[4]), "root-launch-screen": edit("", UILaunchScreen=None),
+        "container-its-watch-only": edit("", ITSWatchOnlyContainer=None), "container-launch-prohibited": edit("", LSApplicationLaunchProhibited=False),
+        "watch-folder": lambda a: shutil.copytree(os.path.join(a, w), a + "/Watch/Second.app"), "watch-platform": edit(w, DTPlatformName="watchsimulator"),
+        "watch-application": edit(w, WKApplication=None), "watch-only-key": edit(w, WKWatchOnly=None), "watch-no-companion": edit(w, WKCompanionAppBundleIdentifier="dev.inix.throwaway"),
+        "watch-device-family": edit(w, UIDeviceFamily=[1]), "watch-arm64_32": lambda a: open(os.path.join(a, w, "Solo"), "wb").write(common.make_macho("watchos")),
+        "bundle-id-prefix": edit(w, CFBundleIdentifier="dev.inix.other"), "versions-equal": edit(w, CFBundleVersion="46"), "minimum-os": edit(w, MinimumOSVersion=None),
+        "root-icon": lambda a: os.remove(a + "/Assets.car"), "watch-icon": edit(w, CFBundleIcons=None),
+        "display-name": edit(w, CFBundleDisplayName=None), "root-executable": lambda a: os.remove(a + "/Solo"),
+        "root-device-capabilities": edit("", UIRequiredDeviceCapabilities=None), "root-sdk": edit("", DTSDKName="iphoneos11.0"),
+        "provisioning-profile": lambda a: signed(a, profiles={w: None}),
+        "signed-application-identifier": lambda a: signed(a, profiles={w: profile("dev.inix.throwaway")})}  # the recorded 90164 case: the parent's profile
+    assert set(mutations) | {"payload-one-app"} == set(W.RULES)
+    real = W.signed_entitlements
+    ent = lambda bid: {"application-identifier": f"{team}.{bid}", "com.apple.developer.team-identifier": team}
+    W.signed_entitlements = lambda exe: ent(plistlib.load(open(os.path.join(os.path.dirname(exe), "Info.plist"), "rb"))["CFBundleIdentifier"])
+    try:
+        m = P("m/Solo.app"); shutil.copytree(app, m); signed(m); assert not [x for x in W.check(m) if x[1] != "PASS"], W.check(m)
+        fails = lambda: {x[0]: x[2] for x in W.check(m) if x[1] == "FAIL"}
+        def fresh(): shutil.rmtree(m); shutil.copytree(app, m)
+        for rid, mutate in mutations.items():
+            fresh(); mutate(m); assert list(fails()) == [rid], (rid, fails())
+        # the other ways a profile is refused
+        for rid, kw, say in (("provisioning-profile", {"days": -1}, "expired"), ("provisioning-profile", {"kind": "development"}, "not an App Store profile"),
+                             ("signed-application-identifier", {"team": "OTHERTEAM1"}, "team")):
+            fresh(); signed(m, profiles={w: profile(ids[w], **kw)}); got = fails(); assert say in got.get(rid, ""), (kw, got)
+        fresh(); signed(m); open(os.path.join(m, w, "embedded.mobileprovision"), "w").write("p"); assert "decoded" in fails()["provisioning-profile"], fails()
+
+        # an extension of the watch app is held to the same rules; --watch-bundle-id cannot rename an app that has one
+        shutil.rmtree(P("ext"), ignore_errors=True); a = watch_app(P("ext")); x = a + "/PlugIns/W.appex"; os.makedirs(x); shutil.copy(a + "/Solo", x + "/W")
+        base = plistlib.load(open(a + "/Info.plist", "rb")); ids[w + "/PlugIns/W.appex"] = xid = ids[w] + ".widget"
+        good = dict(base, CFBundleIdentifier=xid, CFBundleExecutable="W", CFBundleDisplayName="W", WKApplication=False)
+        def ext(**kw):
+            plistlib.dump(dict(good, **kw), open(x + "/Info.plist", "wb"))
+            r, out, _ = go(["watch-container", "--input", a, "--stub", stub, "--out", P("ext-out/Solo.app")]); assert r == 0, out
+            signed(P("ext-out/Solo.app"), ("", w, w + "/PlugIns/W.appex"))
+            return {r[0]: r[2] for r in W.check(P("ext-out/Solo.app")) if r[1] == "FAIL"}
+        assert not ext(), ext()
+        assert list(ext(CFBundleIdentifier="com.wrong.w")) == ["bundle-id-prefix", "signed-application-identifier"]
+        assert list(ext(CFBundleVersion="9")) == ["versions-equal"] and list(ext(CFBundleDisplayName="")) == ["display-name"]
+        ext(); os.remove(P("ext-out/Solo.app", w, "PlugIns/W.appex/embedded.mobileprovision"))
+        assert [r[0] for r in W.check(P("ext-out/Solo.app")) if r[1] == "FAIL"] == ["provisioning-profile"]
+        open(x + "/W", "wb").write(common.make_macho("watchos")); assert list(ext()) == ["watch-arm64_32"]
+        r, out, _ = go(["watch-container", "--input", a, "--stub", stub, "--out", P("ext2/Solo.app"), "--bundle-id", "dev.inix.throwaway", "--watch-bundle-id", "dev.inix.throwaway.other"])
+        assert r == 1 and "PlugIns" in out, out
+
+        # a signed export of a watch-only archive by the exporter's own signer (apple_codesign.py), with the identity and the profiles of a throwaway CA
+        import apple_codesign as C
+        image = lambda plat, **kw: C.linked_image(platform=common.PLATFORMS[plat][2], **kw); own = watch_app(P("own")); own_stub = P("own-stub")
+        open(own + "/Solo", "wb").write(common.make_fat([image("watchos", minos=(11, 0)), image("watchos", minos=(11, 0), cpu=(0x200000c, 1))]))
+        open(own_stub, "wb").write(image("iphoneos", minos=(15, 0)))
+        profs = P("profiles"); os.makedirs(profs)
+        for n, bid in enumerate((ids[""], ids[w])): shutil.copy(profile(bid), f"{profs}/{n}.mobileprovision"); os.chmod(f"{profs}/{n}.mobileprovision", 0o600)
+        os.environ["INIX_TEST_PW"] = "test-only"; F.export_p12(dist, P("dist.p12"), "INIX_TEST_PW", legacy=True); open(P("pw"), "w").write("test-only"); del os.environ["INIX_TEST_PW"]
+        W.write_archive(own, P("in/Sign.xcarchive")); open(P("s.plist"), "wb").write(plistlib.dumps({"method": "app-store-connect", "teamID": team, "uploadSymbols": False}))
+        argv = ["-archivePath", P("in/Sign.xcarchive"), "-exportPath", P("signed"), "-exportOptionsPlist", P("s.plist"), "--identity", f"{P('dist.p12')}={P('pw')}",
+                "--profiles", profs, "--apple-root", P("ca/root.pem"), "--watch-stub", own_stub]
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): assert E.main(argv) == 0, buf.getvalue()
+        modes = {i.filename: (i.external_attr >> 16) & 0o777 for i in zipfile.ZipFile(P("signed/Solo.ipa")).infolist() if i.filename.endswith("embedded.mobileprovision")}
+        assert modes == {"Payload/Solo.app/embedded.mobileprovision": 0o644, "Payload/Solo.app/Watch/Solo.app/embedded.mobileprovision": 0o644}, modes
+        said = open(P("signed/Packaging.log")).read(); assert said.count("signed Payload/Solo.app") == 2 and "rcodesign" not in said, said
+        W.signed_entitlements = real  # the identifiers come from the signatures
+        res = W.check(P("signed/Solo.ipa")); assert len(res) == len(W.RULES) and all(r[1] == "PASS" for r in res), res
+    finally: W.signed_entitlements = real
+    shutil.copytree(app, P("two/Payload/A.app")); shutil.copytree(app, P("two/Payload/B.app")); shutil.make_archive(P("two"), "zip", P("two")); os.rename(P("two.zip"), P("two.ipa"))
+    assert [x[:2] for x in W.check(P("two.ipa"))] == [("payload-one-app", "FAIL")]
+
+    # refusals name the key
+    def refused(key, mutate=None, extra=(), watch_id="dev.inix.throwaway.watchkitapp"):
+        shutil.rmtree(P("neg"), ignore_errors=True); a = watch_app(P("neg"), watch_id)
+        if mutate: mutate(a)
+        r, out, _ = go(["watch-container", "--input", a, "--stub", stub, "--out", P("neg-out/Solo.app"), *extra])
+        assert r == 1 and f"watch-container: FAIL {key}:" in out and not os.path.exists(P("neg-out")), (key, out)
+    refused("WKCompanionAppBundleIdentifier", edit("", WKCompanionAppBundleIdentifier="dev.inix.throwaway"))
+    refused("WKApplication", edit("", WKApplication=None))
+    refused("CFBundleSupportedPlatforms", edit("", CFBundleSupportedPlatforms=["iPhoneOS"]))
+    refused("CFBundleIcons", edit("", CFBundleIcons=None))
+    refused("CFBundleIcons", lambda a: os.remove(a + "/Assets.car"))
+    refused("UIDeviceFamily", edit("", UIDeviceFamily=[1]))
+    refused("CFBundleVersion", edit("", CFBundleVersion=None))
+    refused("CFBundleIdentifier", watch_id="dev.inix.solo")
+    refused("CFBundleIdentifier", extra=("--bundle-id", "other.app"))
+    refused("MinimumOSVersion", extra=("--ios-min", "14.0"))  # below the minimum of the stub
+    r, out, _ = go(["watch-container", "--input", watch_app(P("flat"), "dev.inix.solo"), "--stub", stub, "--out", P("flat-out/Solo.app"), "--bundle-id", "dev.inix.solo", "--watch-bundle-id", "dev.inix.solo.watchkitapp"])
+    assert r == 0 and not [x for x in W.check(P("flat-out/Solo.app")) if x[1] == "FAIL"], out
+    held = os.environ.pop("INIX_SDK_IPHONEOS", None)
+    try: r, out, _ = go(["watch-container", "--input", solo, "--out", P("nostub/Solo.app")])
+    finally:
+        if held: os.environ["INIX_SDK_IPHONEOS"] = held
+    assert r == 1 and "--stub" in out and not os.path.exists(P("nostub")), out
+    watch_builder_tests(P, go, W, E, watch_app, solo, stub, edit)
+
+    # export_archive: an App Store method exports the container; another method and the refusal order do not change
+    W.write_archive(solo, P("in/Team.xcarchive")); log = []
+    got = E.watch_only_archive(P("in/Team.xcarchive"), {"method": "app-store", "teamID": "T1"}, P("w"), stub, None, log)
+    assert got == P("w/Container.xcarchive") and os.path.isfile(got + "/Products/Applications/Solo.app/Watch/Solo.app/Info.plist") and log, log
+    order = [os.path.relpath(b, got) for b in E.bundles(got + "/Products/Applications/Solo.app")]
+    assert order == ["Products/Applications/Solo.app/Watch/Solo.app", "Products/Applications/Solo.app"], order
+    assert E.watch_only_archive(P("in/Team.xcarchive"), {"method": "debugging", "teamID": "T1"}, P("w2"), stub, None, []) == P("in/Team.xcarchive")
+    assert E.watch_only_archive(arc, {"method": "app-store-connect", "teamID": "T1"}, P("w3"), stub, None, []) == arc  # already a container
+    try: E.watch_only_archive(P("in/Team.xcarchive"), {"method": "app-store-connect"}, P("w4"), stub, None, []); raise AssertionError("no team accepted")
+    except E.Refusal as e: assert e.line == "No Team Found in Archive"
+
+    # through exportArchive itself: manual signing with profiles that are not installed is refused once per bundle of the container (watch app, container)
+    open(P("o.plist"), "wb").write(plistlib.dumps({"method": "app-store-connect", "teamID": "T1", "signingStyle": "manual",
+                                                  "provisioningProfiles": {"dev.inix.throwaway": "C", "dev.inix.throwaway.watchkitapp": "W"}}))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = E.main(["-archivePath", P("in/Team.xcarchive"), "-exportPath", P("ex"), "-exportOptionsPlist", P("o.plist"), "--watch-stub", stub, "--xcode", "26.0"])
+    lines = [l for l in buf.getvalue().splitlines() if l.startswith("error:")]
+    assert rc == E.RC_FAILED and len(lines) == 2 and "matching 'W'" in lines[0] and "matching 'C'" in lines[1], buf.getvalue()
+
+    # the stub from our source needs clang, lld and an iPhoneOS SDK: optional
+    sdk = os.environ.get("INIX_SDK_IPHONEOS")
+    if sdk:
+        r, out, _ = go(["watch-container", "--input", solo, "--ios-sdk", sdk, "--out", P("sdk/Solo.app")]); assert r == 0, out
+        assert common.macho(P("sdk/Solo.app/Solo"))["platform"] == 2 and not [x for x in W.check(P("sdk/Solo.app")) if x[1] == "FAIL"]
+        print("self-test dist.py: watch container stub compiled with INIX_SDK_IPHONEOS ok")
+    else: print("self-test dist.py: SKIP watch container stub compile (INIX_SDK_IPHONEOS is not set)")
+
+
+def watch_builder_tests(P, go, W, E, watch_app, solo, stub, edit):
+    """mo-4zvmmv: what the builder copies, stamps and refuses."""
+    import common, watchcar
+    def make(a, name, *extra):
+        r, out, _ = go(["watch-container", "--input", a, "--stub", stub, "--out", P(name, "Solo.app"), *extra]); return r, out
+    info = lambda *n: plistlib.load(open(os.path.join(*n, "Info.plist"), "rb"))
+
+    # a signed input: the old seal and profile go, a symlink stays a symlink, an executable resource stays executable
+    a = watch_app(P("kept")); os.makedirs(a + "/_CodeSignature"); open(a + "/embedded.mobileprovision", "w").write("old")
+    open(a + "/tool", "w").write("x"); os.chmod(a + "/tool", 0o755); os.symlink("tool", a + "/link")
+    r, out = make(a, "kept-out", "--ios-min", "15"); assert r == 0, out  # 15 equals the stub's 15.0
+    inner = P("kept-out/Solo.app/Watch/Solo.app")
+    assert not os.path.exists(inner + "/_CodeSignature") and not os.path.exists(inner + "/embedded.mobileprovision")
+    assert os.readlink(inner + "/link") == "tool" and os.stat(inner + "/tool").st_mode & 0o111
+    root = info(P("kept-out/Solo.app"))
+    assert root["UISupportedInterfaceOrientations"] and root["UISupportedInterfaceOrientations~ipad"] and info(inner)["CFBundleDisplayName"] == "Solo", root
+
+    # iOS keys never take the watch SDK: the version is the stub's, the build only that of the same iPhoneOS SDK
+    old = watch_app(P("old")); edit("", DTPlatformVersion="11.0", DTSDKName="watchos11.0", DTSDKBuild="22R349", DTPlatformBuild="22R349")(old)
+    r, out = make(old, "old-out"); root = info(P("old-out/Solo.app"))
+    assert r == 0 and (root["DTSDKName"], root["DTPlatformVersion"]) == ("iphoneos27.0", "27.0") and "DTSDKBuild" not in root and "DTPlatformBuild" not in root and "left out" in out, (out, root)
+    def sdk(version):
+        d = P("sdk-" + version); os.makedirs(d + "/System/Library/CoreServices", exist_ok=True)
+        json.dump({"CanonicalName": "iphoneos" + version, "Version": version}, open(d + "/SDKSettings.json", "w"))
+        plistlib.dump({"ProductBuildVersion": "24Z999"}, open(d + "/System/Library/CoreServices/SystemVersion.plist", "wb")); return d
+    r, out = make(old, "same-sdk", "--ios-sdk", sdk("27.0")); assert r == 0 and info(P("same-sdk/Solo.app"))["DTSDKBuild"] == "24Z999" and "left out" not in out, out
+    r, out = make(old, "other-sdk", "--ios-sdk", sdk("26.0")); assert r == 0 and "DTSDKBuild" not in info(P("other-sdk/Solo.app")), out
+
+    # a container named like a folder of its own gets another executable name
+    a = P("named/Watch.app"); shutil.copytree(solo, a)
+    r, out, _ = go(["watch-container", "--input", a, "--stub", stub, "--out", P("named-out/Watch.app")])
+    assert r == 0 and info(P("named-out/Watch.app"))["CFBundleExecutable"] == "Watch-container" and not [x for x in W.check(P("named-out/Watch.app")) if x[1] == "FAIL"], out
+
+    # refusals: a stub of another platform, a nested app, an output over an input
+    other = P("macstub"); open(other, "wb").write(common.make_macho("watchos"))
+    r, out, _ = go(["watch-container", "--input", solo, "--stub", other, "--out", P("bad/Solo.app")]); assert r == 1 and "not an arm64 iOS" in out, out
+    a = watch_app(P("nested")); os.makedirs(a + "/Watch/In.app"); r, out = make(a, "bad"); assert r == 1 and "Watch:" in out, out
+    mine = W.write_archive(solo, P("mine/Mine.xcarchive")); os.makedirs(mine + "/dSYMs/Solo.app.dSYM"); os.makedirs(mine + "/SwiftSupport/watchos")
+    open(mine + "/SwiftSupport/watchos/lib", "w").write("x"); inside = mine + "/Products/Applications/Solo.app"
+    for flags in (["--out", inside + "/Out.app"], ["--out", P("bad/Solo.app"), "--xcarchive", mine], ["--out", P("bad/Solo.app"), "--ipa", inside + "/x.ipa"]):
+        r, out, _ = go(["watch-container", "--input", inside, "--stub", stub, *flags]); assert r == 1 and "must not be, hold or lie in" in out, (flags, out)
+    try: W.build(inside, inside + "/Out.app", stub=stub); raise AssertionError("out inside the input")  # the builder itself, without dist.py
+    except W.Refused as e: assert "lie in --input" in str(e), e
+    assert os.path.isdir(mine + "/dSYMs") and info(inside)["WKApplication"] is True and not os.path.exists(inside + "/Out.app") and not os.path.exists(P("bad"))
+    r, out = make(mine, "copy", "--xcarchive", P("copy/C.xcarchive"), "--ipa", P("copy/C.ipa"))
+    assert r == 0 and os.path.isdir(P("copy/C.xcarchive/dSYMs/Solo.app.dSYM")) and "SwiftSupport/watchos/lib" in zipfile.ZipFile(P("copy/C.ipa")).namelist(), out
+
+    # the icon keeps its channels; a transparent one is refused
+    def car(rgba):
+        cat = P("cat", "A.xcassets"); s = cat + "/AppIcon.appiconset"; shutil.rmtree(cat, ignore_errors=True); os.makedirs(s)
+        open(s + "/i.png", "wb").write(W.plain_png(1024, 1024, rgba))
+        json.dump({"images": [{"filename": "i.png", "idiom": "universal", "platform": "watchos", "size": "1024x1024"}], "info": {"author": "inix", "version": 1}}, open(s + "/Contents.json", "w"))
+        open(P("cat", "Assets.car"), "wb").write(watchcar.compile_catalogues([cat], "10.0", "AppIcon", None, False, "watchos")[0]); return P("cat", "Assets.car")
+    colour = bytes((200, 100, 10, 255)) * (1024 * 1024)
+    png_bytes = W.icon_png_from_car(car(colour), "AppIcon"); assert png_bytes == W.plain_png(1024, 1024, colour)
+    try: W.icon_png_from_car(car(bytes((200, 100, 10, 128)) * (1024 * 1024)), "AppIcon"); raise AssertionError("transparent icon accepted")
+    except (W.Refused, watchcar.CarError): pass
+
+    # damaged input: a refusal that names the file, no traceback
+    for n, data in enumerate((b'<?xml version="1.0"?><plist><dict>', plistlib.dumps(["a list"]))):
+        a = watch_app(P(f"damaged{n}")); open(a + "/Info.plist", "wb").write(data)
+        r, out, _ = go(["watch-check", "--path", a]); assert r == 1 and "watch-check: FAIL Info.plist" in out, out
+        r, out = make(a, "bad"); assert r == 1 and "watch-container: FAIL Info.plist" in out and not W.is_standalone_watch_app(a), out
+    with zipfile.ZipFile(P("hostile.ipa"), "w") as z: z.writestr("../escape", "x")
+    r, out, _ = go(["watch-check", "--path", P("hostile.ipa")]); assert r == 1 and "unsafe or unreadable" in out and not os.path.exists(P("escape")), out
+
+    # export_archive reports every failure of the container as exit 70, and takes --watch-icon
+    W.write_archive(P("named/Watch.app"), P("in/Named.xcarchive")); W.write_archive(solo, P("in/Team.xcarchive"))
+    open(P("t.plist"), "wb").write(plistlib.dumps({"method": "app-store-connect", "teamID": "T1"}))
+    def export(arc, *extra):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): rc = E.main(["-archivePath", arc, "-exportPath", P("ex2"), "-exportOptionsPlist", P("t.plist"), "--xcode", "26.0", *extra])
+        return rc, buf.getvalue()
+    rc, out = export(P("in/Named.xcarchive"), "--watch-stub", stub); assert rc == E.RC_FAILED and "No profiles for" in out, out  # past the container
+    held = os.environ.pop("INIX_CLANG", None); os.environ["INIX_CLANG"] = P("no-clang")
+    try: rc, out = export(P("in/Team.xcarchive"), "--ios-sdk", sdk("27.0"), "--watch-stub", "")
+    finally:
+        os.environ.pop("INIX_CLANG")
+        if held: os.environ["INIX_CLANG"] = held
+    assert rc == E.RC_FAILED and "error: exportArchive Watch-only archive:" in out and "no-clang" in out, out
+    real = W.icon_png_from_car
+    def no_icon(*_): raise W.Refused("CFBundleIcons: give it with --icon PNG (export: --watch-icon)")
+    W.icon_png_from_car = no_icon
+    try:
+        rc, out = export(P("in/Team.xcarchive"), "--watch-stub", stub); assert rc == E.RC_FAILED and "--watch-icon" in out, out
+        open(P("icon.png"), "wb").write(png_bytes)
+        rc, out = export(P("in/Team.xcarchive"), "--watch-stub", stub, "--watch-icon", P("icon.png")); assert rc == E.RC_FAILED and "No profiles for" in out, out
+    finally: W.icon_png_from_car = real
+
+    # the workflow runs batch only: export is a step there too
+    open(P("export.txt"), "w").write(f"export -archivePath {P('in/Team.xcarchive')} -exportPath {P('ex3')} -exportOptionsPlist {P('t.plist')} --watch-stub {stub}\n")
+    r, out, _ = go(["batch", "--file", P("export.txt")]); assert r == 0 and "export: OK dry-run" in out and "1 step(s) passed" in out, out
+
+
+def watch_signed_real_test(d):
+    """mo-4zvmmv: with INIX_RCODESIGN and a clang with lld (INIX_CLANG), a real signed export; watch-check reads the real signatures."""
+    import common, watch_container as W, export_archive as E, fake_apple
+    rc, clang = os.environ.get("INIX_RCODESIGN"), os.environ.get("INIX_CLANG")
+    if not rc or not clang: print("self-test dist.py: SKIP real signed watch export (INIX_RCODESIGN and INIX_CLANG are not both set)"); return
+    P = lambda *n: os.path.join(d, "real", *n); os.makedirs(P("profiles")); open(P("m.c"), "w").write(W.STUB_SOURCE)
+    def link(target, out):
+        subprocess.run([clang, "-target", target, "-nostdlib", "-fuse-ld=lld", "-Wl,-e,_main", "-o", out, P("m.c")], check=True, capture_output=True, timeout=60); return out
+    a = watch_app(P("in")); slices = [open(link(t, P(t)), "rb").read() for t in ("arm64-apple-watchos11.0", "arm64_32-apple-watchos11.0")]
+    open(a + "/Solo", "wb").write(common.make_fat(slices))
+    F = fake_apple.FakeAppleService(P("ca")); dist, pem = F.new_identity("distribution", "Watch")
+    for n, bid in enumerate(("dev.inix.throwaway", "dev.inix.throwaway.watchkitapp")): shutil.copy(F.download_profile(bid, "distribution", pem), P("profiles", f"{n}.mobileprovision"))
+    os.environ["INIX_TEST_PW"] = "test-only"; F.export_p12(dist, P("dist.p12"), "INIX_TEST_PW", legacy=True); open(P("pw"), "w").write("test-only"); del os.environ["INIX_TEST_PW"]
+    W.write_archive(a, P("in/A.xcarchive")); open(P("o.plist"), "wb").write(plistlib.dumps({"method": "app-store-connect", "teamID": F.TEAM, "uploadSymbols": False}))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        r = E.main(["-archivePath", P("in/A.xcarchive"), "-exportPath", P("out"), "-exportOptionsPlist", P("o.plist"), "--identity", f"{P('dist.p12')}={P('pw')}",
+                    "--profiles", P("profiles"), "--rcodesign", rc, "--watch-stub", link("arm64-apple-ios15.0", P("stub"))])
+    assert r == 0, buf.getvalue()
+    res = W.check(P("out/Solo.ipa")); assert len(res) == len(W.RULES) and all(x[1] == "PASS" for x in res), res
+    print("self-test dist.py: real signed watch export with INIX_RCODESIGN ok")
 
 
 def main():
@@ -393,12 +687,16 @@ def main():
             os.environ.pop("SOURCE_DATE_EPOCH", None)
             if keep_epoch is not None: os.environ["SOURCE_DATE_EPOCH"] = keep_epoch
 
+        # 14. the iPhone container of a standalone watch app (mo-4zvmmv)
+        watch_container_tests(d, go)  # mo-4zvmmv
+        watch_signed_real_test(d)
+
         # 9. no secret value, submission id or key directory path in any output
         text = "\n".join(logs) + open(P("rel/results.json")).read()
         for k, v in env.items():
             for piece in ([v] if len(v) < 64 else [v[20:60]]): assert piece not in text, k
         assert "11111111-2222" not in text and "inix747-" not in text.replace("inix747-selftest", "")
-        print("self-test dist.py: 13 groups pass (secrets, sign, notarise, staple, upload read-only and real, export, hdiutil verify, release-macos, symlinks, Finder layout, volume icon + retina 2x, ditto bytes and pinned volumes, no secrets in output)")
+        print("self-test dist.py: 14 groups pass (secrets, sign, notarise, staple, upload read-only and real, export, hdiutil verify, release-macos, symlinks, Finder layout, volume icon + retina 2x, ditto bytes and pinned volumes, watch container and watch-check, no secrets in output)")
     finally: shutil.rmtree(d, ignore_errors=True)
 
 

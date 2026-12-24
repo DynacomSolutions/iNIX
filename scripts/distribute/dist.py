@@ -25,6 +25,13 @@ environment, so a workflow passes repository secrets in and nothing is read from
                                                                            (static_inputs.py), hdiutil verify (udif_info.py decode)
   dist.py export    -archivePath .. -exportPath .. -exportOptionsPlist ..  xcodebuild -exportArchive (export_archive.py) with the dist p12 and profiles
   dist.py upload    --manifest DIR --bundle-id ID                          App Store Connect build upload, stopped at processing (owner_upload.py flow)
+  dist.py watch-container --input APP|XCARCHIVE --out NAME.app             mo-4zvmmv: the iPhone container of a standalone watchOS app (watch app
+                    [--xcarchive A.xcarchive] [--ipa A.ipa]                in Watch/), the only form App Store Connect takes; unsigned. No secret is
+                    [--stub EXE | --ios-sdk DIR [--clang BIN]]              read, so every mode does the same. The stub is compiled from our source,
+                    [--icon PNG] [--bundle-id ID] [--watch-bundle-id ID]    the icon comes from the watch app's Assets.car (or --icon, 1024 px)
+                    [--ios-min V] [--name N]                                export does the same itself for a watch-only archive (export_archive.py)
+  dist.py watch-check --path IPA|XCARCHIVE|APP                             mo-4zvmmv: each known App Store rule for that shape, one line per rule with
+                                                                           its source and, where recorded, Apple's error code; offline
   dist.py release-macos --app APP --name N --hfs-tools DIR --out DIR       sign, zip, dmg, sign dmg, notarise both, staple, re-zip, verify all; OUT/results.json
                     [--applications-link] [layout options as dmg]         as dmg; the dmg is verified with the layout
   dist.py batch     --file STEPS [--mode M] [--hfs-tools DIR]               one step per line (shlex words, no shell); a line's own --mode wins;
@@ -343,6 +350,32 @@ def cmd_fixture_app(a):
     return 0
 
 
+def cmd_watch_container(a):
+    """mo-4zvmmv: watch_container.py. It reads no secret and sends nothing, so --mode changes nothing (as zip and dmg)."""
+    import watch_container as W
+    try:
+        W.check_outputs(a.input, a.out, a.xcarchive, a.ipa, a.stub, a.icon)
+        r = W.build(a.input, a.out, stub=a.stub, ios_sdk=a.ios_sdk, clang=a.clang, icon=a.icon, bundle_id=a.bundle_id, watch_bundle_id=a.watch_bundle_id, ios_min=a.ios_min, name=a.name)
+        extra = [W.write_archive(r["app"], a.xcarchive, r["archive"])] if a.xcarchive else []
+        if a.ipa: extra.append(W.write_ipa(r["app"], a.ipa, r["archive"]))
+    except (ValueError, OSError, subprocess.TimeoutExpired) as e: raise Fail(str(e))  # W.Refused is a ValueError
+    say("watch-container " + os.path.basename(r["app"]), True, f"unsigned container {r['container_id']} with Watch/ app {r['watch_id']}"
+        + "".join(", " + os.path.basename(x) for x in extra) + (f"; stamped the pinned {', '.join(r['filled'])}" if r["filled"] else "")
+        + ("" if r["sdk_build"] else "; DTSDKBuild and DTPlatformBuild left out of the container (give --ios-sdk of the stub's SDK)")
+        + ("" if r["arm64_32"] else "; warning: the watch app has no arm64_32 slice (App Store processing refused that once, inix-286)"))
+    return 0
+
+
+def cmd_watch_check(a):
+    import watch_container as W
+    try: res = W.check(a.path)
+    except W.Refused as e: raise Fail(str(e))
+    print("\n".join(W.report(res)))
+    bad = sum(s == "FAIL" for _, s, _ in res); skip = sum(s == "SKIP" for _, s, _ in res)
+    say("watch-check " + os.path.basename(a.path.rstrip("/")), not bad, f"{len(res)} rules, {bad} failed, {skip} skipped; offline, not Apple's verdict")
+    return 1 if bad else 0
+
+
 def cmd_batch(a):
     """Each non-empty, non-# line of --file is one dist.py step. --mode, --keydir, --rcodesign and --hfs-tools are added when the line has none.
     The words are shlex-split and passed to main(), never to a shell, so a caller's step text cannot run commands."""
@@ -351,7 +384,7 @@ def cmd_batch(a):
     if not lines: raise Usage("no steps in " + a.file)
     for n, line in enumerate(lines, 1):
         w = shlex.split(line)
-        if not w or w[0] not in CMDS or w[0] == "batch": raise Usage(f"line {n}: unknown step {w[0] if w else ''!r}")
+        if not w or w[0] not in (*CMDS, "export") or w[0] == "batch": raise Usage(f"line {n}: unknown step {w[0] if w else ''!r}")
         for opt, val in (("--mode", a.mode), ("--keydir", a.keydir), ("--rcodesign", a.rcodesign), ("--hfs-tools", a.hfs_tools if w[0] in ("dmg", "release-macos") else None)):
             if val and opt not in w: w += [opt, val]
         print(f"== step {n}/{len(lines)}: {w[0]} ({w[w.index('--mode') + 1] if '--mode' in w else 'dry-run'})", flush=True)
@@ -940,6 +973,10 @@ def parser():
     p("batch", (["--file"], {"required": True}), (["--hfs-tools"], {}))
     p("verify", (["--path"], {"required": True}), (["--expect"], {"choices": ("pass",)}), (["--link"], {"action": "append", "metavar": "NAME=TARGET"}), VOLUME_ICON, *LAYOUT)
     p("export")
+    p("watch-container", (["--input"], {"required": True}), (["--out"], {"required": True}), (["--xcarchive"], {}), (["--ipa"], {}), (["--stub"], {}),
+      (["--ios-sdk"], {"default": os.environ.get("INIX_SDK_IPHONEOS")}), (["--clang"], {}), (["--icon"], {}), (["--bundle-id"], {}), (["--watch-bundle-id"], {}),
+      (["--ios-min"], {}), (["--name"], {}))
+    p("watch-check", (["--path"], {"required": True}))
     p("upload", (["--manifest"], {"required": True}), (["--bundle-id"], {"required": True}), (["--timeout"], {"type": int, "default": 2700}), (["--interval"], {"type": int, "default": 30}))
     p("release-macos", (["--app"], {"required": True}), (["--name"], {"required": True}), (["--hfs-tools"], {}), (["--out"], {"required": True}), (["--volname"], {}), APPS_LINK, VOLUME_ICON, *LAYOUT,
       (["--entitlements"], {"action": "append"}), (["--max-wait"], {"type": int, "default": 1500}))
@@ -947,7 +984,8 @@ def parser():
 
 
 CMDS = {"secrets": cmd_secrets, "hfs-tools": cmd_hfs_tools, "sign": cmd_sign, "zip": cmd_zip, "dmg": cmd_dmg, "notarise": cmd_notarise, "staple": cmd_staple, "unzip": cmd_unzip,
-        "fixture-app": cmd_fixture_app, "batch": cmd_batch, "verify": cmd_verify, "upload": cmd_upload, "release-macos": cmd_release_macos}
+        "fixture-app": cmd_fixture_app, "batch": cmd_batch, "verify": cmd_verify, "upload": cmd_upload, "release-macos": cmd_release_macos,
+        "watch-container": cmd_watch_container, "watch-check": cmd_watch_check}
 
 
 def main(argv=None, **hooks):
