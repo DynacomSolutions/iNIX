@@ -330,6 +330,13 @@ const char *dx_tmp_xdg(void);                                   /* $XDG_RUNTIME_
 int dx_tmp_map(const char *dpath, char *out, size_t n);         /* Darwin /tmp, /var/tmp (and /private/...) -> the run folder */
 void dx_tmp_bridge_attrs(const char *dpath, const char *hpath, struct l_stat *st);
 void dx_tmp_unmap(char *path);
+
+/* ---- POSIX named semaphores (posixsem.c): a descriptor or 0, or a negative Darwin errno ---- */
+long dx_sem_open(const char *name, int oflag, u32 mode, i32 value);
+long dx_sem_close(int fd);
+long dx_sem_unlink(const char *name);
+long dx_sem_wait(int fd, int try);
+long dx_sem_post(int fd);
 int dx_gdb_sock_fmt(char *out, size_t n);                       /* qemu's -g argument, with %d for its pid */
 int dx_gdb_sock_pid(int pid, char *out, size_t n);
 long dx_sun_short(const char *hp, char *out, size_t n, size_t extra); /* net.c: a short link to the directory of host path HP */

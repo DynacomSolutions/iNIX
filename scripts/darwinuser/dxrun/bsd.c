@@ -2605,6 +2605,12 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
         if (n == DS_shm_unlink) return R(lsys3(L_unlinkat, L_AT_FDCWD, p, 0));
         return R(lsys4(L_openat, L_AT_FDCWD, p, oflags((int)a[1]) | L_O_CLOEXEC, a[2]));
     }
+    case DS_sem_open: return dx_sem_open((const char *)a[0], (int)a[1], (u32)a[2], (i32)a[3]); /* mo-4zvmmv: posixsem.c */
+    case DS_sem_close: return dx_sem_close((int)a[0]);
+    case DS_sem_unlink: return dx_sem_unlink((const char *)a[0]);
+    case DS_sem_wait: case DS_sem_wait_nocancel: return dx_sem_wait((int)a[0], 0);
+    case DS_sem_trywait: return dx_sem_wait((int)a[0], 1);
+    case DS_sem_post: return dx_sem_post((int)a[0]);
     case DS_csrctl: /* System Integrity Protection as on a stock Mac: every check refused, active configuration 0 */
         if (a[0] == 1 && a[1] && a[2] >= 4) { *(u32 *)a[1] = 0; return 0; }
         return -1; /* EPERM */

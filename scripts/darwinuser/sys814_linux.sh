@@ -6,6 +6,8 @@
 #   madv-zero   madvise(MADV_ZERO) zeroes the range, aligned or not (G8); dxrun answered 0 and left the bytes
 #   iopolicy    setiopolicy_np stores the policy and getiopolicy_np reads it back, per thread or per process (10.INIX-926); dxrun answered 0 to both
 #   fsgetpath-root  fsgetpath for object ID 2 (kFSRootDirectoryID) returns "/" (10.INIX-954); lsd needs it to scan CoreTypes.bundle
+#   posix-sem   sem_open, sem_wait, sem_trywait, sem_post, sem_close and sem_unlink as xnu answers them (mo-4zvmmv); dxrun had none, and visionOS's
+#               wakeboardd stopped. Run twice: with dxrun's run folder, and without one (no TMPDIR: the names are in /dev/shm)
 #   userfolders dxrun makes the per-user folders only when missing, and writes nothing into a read-only root (script check, with the tempdir and ro-probe modes of the fixture):
 #               (a) two starts on a root of symlinks to DXROOT: the second changes nothing (inode and mtime of every folder), and a folder removed
 #               in between (C) is made again; (b) a root whose var is not writable (chmod 555 in a root of our own, the shared DXROOT is never changed):
@@ -50,6 +52,9 @@ userfolders() {
 for m in "$@"; do
   if [ "$m" = userfolders ]; then userfolders || rc=1; continue; fi
   sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $?" >> "$OUT/$m.txt"
+  if [ "$m" = posix-sem ] && grep -q '^sys814: posix-sem ok$' "$OUT/$m.txt"; then
+    env -u TMPDIR -u DXRUN_TMP sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $? (no run folder)" >> "$OUT/$m.txt"
+  fi
   grep -E '^sys814:' "$OUT/$m.txt"
   grep -q "^sys814: $m ok\$" "$OUT/$m.txt" || { echo "sys814: $m FAILED (rc/log in $OUT/$m.txt)"; tail -n 5 "$OUT/$m.txt"; rc=1; }
 done

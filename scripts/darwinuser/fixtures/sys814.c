@@ -12,6 +12,10 @@
 #include <sys/fsgetpath.h>
 #include <sys/resource.h>
 #include <pthread.h>
+#include <semaphore.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <sys/wait.h>
 
 /* G9: IconServices opens a NIL path. xnu answers EFAULT; dxrun crashed in strcmp. The path is hidden from the compiler's nonnull check. */
 static int open_null(void)
@@ -162,6 +166,49 @@ static int fsgetpath_root(void)
     return 0;
 }
 
+/* mo-4zvmmv: POSIX named semaphores as xnu's bsd/kern/posix_sem.c answers; visionOS's wakeboardd stops when sem_open fails. dxrun had none (ENOSYS). */
+static void on_signal(int s) { (void)s; }
+static int posix_sem(void)
+{
+#define WANT(c, ...) do { if (!(c)) { printf("sys814: posix-sem FAIL " __VA_ARGS__); printf(" (errno %d)\n", errno); return 1; } } while (0)
+    char n[32], other[32], longest[40], toolong[40];
+    snprintf(n, sizeof n, "/sys814.%d", (int)getpid()); snprintf(other, sizeof other, "sys814.%d", (int)getpid());
+    memset(longest, 'x', 30); longest[30] = 0; memset(toolong, 'x', 31); toolong[31] = 0;
+    sem_unlink(n); sem_unlink(other); sem_unlink(longest);
+    errno = 0; WANT(sem_open(n, 0) == SEM_FAILED && errno == ENOENT, "open of a missing name");
+    errno = 0; WANT(sem_unlink(n) == -1 && errno == ENOENT, "unlink of a missing name");
+    errno = 0; WANT(sem_open(toolong, O_CREAT, 0600, 0) == SEM_FAILED && errno == ENAMETOOLONG, "a name of 31 characters");
+    sem_t *l = sem_open(longest, O_CREAT, 0600, 0); WANT(l != SEM_FAILED, "a name of 30 characters");
+    WANT(!sem_close(l) && !sem_unlink(longest), "close and unlink it");
+    sem_t *a = sem_open(n, O_CREAT | O_EXCL, 0600, 1); WANT(a != SEM_FAILED, "create");
+    errno = 0; WANT(sem_open(other, 0) == SEM_FAILED && errno == ENOENT, "the name without its slash is another name");
+    errno = 0; WANT(sem_open(n, O_CREAT | O_EXCL, 0600, 1) == SEM_FAILED && errno == EEXIST, "exclusive create of an existing name");
+    sem_t *b = sem_open(n, O_CREAT, 0600, 9); WANT(b != SEM_FAILED, "open the existing one with O_CREAT");
+    WANT(!sem_trywait(a), "take the one count");
+    errno = 0; WANT(sem_trywait(b) == -1 && errno == EAGAIN, "the count is shared and the second O_CREAT did not set it");
+    /* another process waits until this one posts */
+    fflush(stdout);
+    pid_t c = fork();
+    if (!c) { sem_t *s = sem_open(n, 0); _exit(s == SEM_FAILED ? 3 : sem_wait(s) ? 4 : 0); }
+    usleep(300000); int st = -1;
+    WANT(waitpid(c, &st, WNOHANG) == 0, "the child did not wait: status 0x%x", st);
+    WANT(!sem_post(a) && waitpid(c, &st, 0) == c && st == 0, "the child was not woken: status 0x%x", st);
+    /* a caught signal ends a wait with EINTR, with SA_RESTART too */
+    struct sigaction sa = { .sa_handler = on_signal, .sa_flags = SA_RESTART }; sigaction(SIGUSR1, &sa, NULL); fflush(stdout);
+    c = fork();
+    if (!c) { usleep(500000); _exit(kill(getppid(), SIGUSR1) ? 5 : 0); }
+    errno = 0; WANT(sem_wait(a) == -1 && errno == EINTR, "a wait that a signal ends");
+    while (waitpid(c, &st, 0) == -1 && errno == EINTR) ;
+    WANT(st == 0, "the child that sends the signal: status 0x%x", st);
+    WANT(!sem_unlink(n), "unlink");
+    errno = 0; WANT(sem_open(n, 0) == SEM_FAILED && errno == ENOENT, "open after unlink");
+    WANT(!sem_post(a) && !sem_wait(b), "the open semaphore works after unlink");
+    WANT(!sem_close(b) && !sem_close(a), "close");
+    errno = 0; WANT(sem_post(a) == -1 && errno == EBADF, "post on a closed semaphore");
+    return 0;
+#undef WANT
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -173,6 +220,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "madv-zero")) bad = madv_zero();
     else if (!strcmp(m, "iopolicy")) bad = iopolicy();
     else if (!strcmp(m, "fsgetpath-root")) bad = fsgetpath_root();
+    else if (!strcmp(m, "posix-sem")) bad = posix_sem();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;
