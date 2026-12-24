@@ -32,7 +32,10 @@ else
     set +f
 fi
 if [ "$sim" -eq 1 ]; then
-    "$@" --target="$target" -isysroot "$sdk" -fobjc-arc -O2 -g0 -Wall -Wno-protocol -Wno-objc-protocol-property-synthesis \
+    # mo-4zvmmv: the watchOS SDK has no Metal, IOSurface or IOKit framework
+    fw=$(mktemp -d); trap 'rm -rf "$fw"' EXIT
+    sh "$here/../fixtures/simfw.sh" "$sdk" "$target" "$fw" Metal IOSurface IOKit > /dev/null
+    "$@" --target="$target" -isysroot "$sdk" -F "$fw" -D__WATCHOS_PROHIBITED= -D__WATCHOS_UNAVAILABLE= -fobjc-arc -O2 -g0 -Wall -Wno-protocol -Wno-objc-protocol-property-synthesis \
         -Wno-incomplete-implementation -Wno-unused-function -Wno-deprecated-declarations -Wno-unguarded-availability-new -Wno-objc-property-implementation \
         -dynamiclib ${SOFTMTL_LD:--fuse-ld=lld} -install_name "$iname" -framework Foundation -framework Metal -framework IOSurface -lobjc \
         -o "$out" "$here/softmtl.m" "$here/oslog.c" "$here/bridge.c"

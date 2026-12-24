@@ -9,7 +9,8 @@ grep -vxF -f "$t/impl" "$here/names.txt" > "$t/stub"
 python3 -I "$here/gen.py" "$t/stub" "$t/stubs.S"
 target=${INIX_SIM_TARGET:-arm64-apple-ios17.0-simulator}
 sdk=${INIX_SIM_SDK:-${INIX_SDK_IPHONESIMULATOR:?}}
-"$INIX_CLANG" --target="$target" -isysroot "$sdk" -fuse-ld=lld -dynamiclib -fobjc-arc -O2 \
+mkdir "$t/F"; sh "$here/../fixtures/simfw.sh" "$sdk" "$target" "$t/F" IOSurface > /dev/null   # mo-4zvmmv: the watchOS SDK has no IOSurface framework
+"$INIX_CLANG" --target="$target" -isysroot "$sdk" -F "$t/F" -fuse-ld=lld -dynamiclib -fobjc-arc -O2 \
   -framework Foundation -framework CoreFoundation -framework IOSurface -install_name /System/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer \
   -o "$out" "$t/stubs.S" "$here/simfb.m" "$here/data.c"
 rm -rf "$t"
