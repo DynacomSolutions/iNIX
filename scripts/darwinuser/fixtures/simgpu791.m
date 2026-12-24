@@ -58,6 +58,52 @@ static uint8_t *check_planes(IOSurfaceRef surface) {
     return base + chroma_offset;
 }
 
+/* mo-4zvmmv: a shared Metal texture (two slices, two levels). The SDK of the visionOS simulator marks these public names unavailable, and none has the handle's port calls. */
+@protocol shared_device <NSObject>
+- (id<MTLTexture>)newSharedTextureWithDescriptor:(MTLTextureDescriptor *)descriptor;
+- (id<MTLTexture>)newSharedTextureWithHandle:(id)handle;
+@end
+@protocol shared_handle <NSObject>
+- (BOOL)isShareable;
+- (id)newSharedTextureHandle;
+- (id)initWithMachPort:(mach_port_t)port;
+- (mach_port_t)createMachPort;
+- (NSString *)label;
+@end
+static MTLTextureDescriptor *shared_descriptor(void) {
+    MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:4 height:2 mipmapped:NO];
+    d.textureType = MTLTextureType2DArray;
+    d.arrayLength = 2;
+    d.mipmapLevelCount = 2;
+    d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+    d.storageMode = MTLStorageModePrivate;
+    return d;
+}
+/* the texels of one slice and level, as a function of who wrote them */
+static void shared_texels(uint8_t *out, int writer, int slice, int level) {
+    for (int i = 0; i < (level ? 8 : 32); i++) out[i] = (uint8_t)(writer * 100 + slice * 50 + level * 40 + i);
+}
+static BOOL shared_texture_is(id<MTLTexture> t, int writer) {
+    for (int slice = 0; slice < 2; slice++)
+        for (int level = 0; level < 2; level++) {
+            uint8_t want[32], got[32] = {0};
+            NSUInteger row = level ? 8 : 16, rows = level ? 1 : 2;
+            shared_texels(want, writer, slice, level);
+            [t getBytes:got bytesPerRow:row bytesPerImage:row * rows fromRegion:MTLRegionMake2D(0, 0, row / 4, rows) mipmapLevel:level slice:slice];
+            if (memcmp(want, got, row * rows)) return NO;
+        }
+    return YES;
+}
+static void shared_texture_write(id<MTLTexture> t, int writer) {
+    for (int slice = 0; slice < 2; slice++)
+        for (int level = 0; level < 2; level++) {
+            uint8_t b[32];
+            NSUInteger row = level ? 8 : 16, rows = level ? 1 : 2;
+            shared_texels(b, writer, slice, level);
+            [t replaceRegion:MTLRegionMake2D(0, 0, row / 4, rows) mipmapLevel:level slice:slice withBytes:b bytesPerRow:row bytesPerImage:row * rows];
+        }
+}
+
 /* The simulator exports the XPC pipe functions but its SDK omits them. */
 typedef xpc_object_t (*pipe_create_fn)(mach_port_t, uint64_t);
 typedef int (*pipe_routine_fn)(xpc_object_t, xpc_object_t, xpc_object_t __strong *);
@@ -127,6 +173,27 @@ static void child(void) {
     CHECK(MACH_PORT_VALID(msg.surface.name));
     CFRelease(lent);
     CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+
+    /* mo-4zvmmv: a shared Metal texture: this process makes and fills it, the parent opens it from the handle's port, reads it and writes it again */
+    id<shared_device> device = (id)MTLCreateSystemDefaultDevice();
+    MTLTextureDescriptor *managed = shared_descriptor();
+    managed.storageMode = MTLStorageModeShared;
+    CHECK([device newSharedTextureWithDescriptor:managed] == nil);
+    id<MTLTexture> texture = [device newSharedTextureWithDescriptor:shared_descriptor()];
+    CHECK(texture && [(id<shared_handle>)texture isShareable] && !texture.iosurface);
+    texture.label = @"shared by the child";
+    shared_texture_write(texture, 1);
+    id<shared_handle> handle = [(id<shared_handle>)texture newSharedTextureHandle];
+    CHECK(handle && [NSStringFromClass([(id)handle class]) isEqual:@"MTLSharedTextureHandle"]);
+    msg.id = 0;
+    msg.surface.name = [handle createMachPort];
+    msg.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE) | MACH_MSGH_BITS_COMPLEX;
+    msg.header.msgh_local_port = reply;
+    msg.header.msgh_id = 794;
+    CHECK(MACH_PORT_VALID(msg.surface.name));
+    CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(mach_msg(ack, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof response, reply, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(ack->msgh_id == 795 && shared_texture_is(texture, 0));
 }
 
 static void check_service(void) {
@@ -215,8 +282,6 @@ static void parent(const char *self) {
     xpc_dictionary_set_bool(result, "accepted", true);
     CHECK(reply(result) == 0);
 
-    int status;
-    CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
     CHECK(xpc_chroma[0] == 61 && xpc_chroma[chroma_stride] == 67);
     CFRelease(reopened);
     CFRelease(surface);
@@ -231,6 +296,23 @@ static void parent(const char *self) {
     CFRelease(lent);
     CHECK(IOSurfaceLookup(msg->id) == NULL);
     puts("PASS IOSurface Mach port of a surface its sender has released");
+
+    CHECK(mach_msg(&msg->header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof buffer, receive, 15000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(msg->header.msgh_id == 794 && msg->surface.type == MACH_MSG_PORT_DESCRIPTOR);
+    id<shared_handle> handle = [(id<shared_handle>)[NSClassFromString(@"MTLSharedTextureHandle") alloc] initWithMachPort:msg->surface.name];
+    CHECK(handle);
+    id<MTLTexture> shared = [(id<shared_device>)device newSharedTextureWithHandle:handle];
+    MTLTextureDescriptor *want = shared_descriptor();
+    CHECK(shared && shared.textureType == want.textureType && shared.pixelFormat == want.pixelFormat && shared.width == 4 && shared.height == 2 &&
+          shared.arrayLength == 2 && shared.mipmapLevelCount == 2 && shared.usage == want.usage && shared.storageMode == MTLStorageModePrivate);
+    CHECK(shared_texture_is(shared, 1));
+    shared_texture_write(shared, 0);
+    ack.msgh_remote_port = msg->header.msgh_remote_port;
+    ack.msgh_id = 795;
+    CHECK(mach_msg(&ack, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof ack, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    int status;
+    CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    puts("PASS shared Metal texture across simulator processes");
 }
 
 int main(int argc, char **argv) {

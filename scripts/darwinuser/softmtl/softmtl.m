@@ -28,6 +28,8 @@
 #include <stdatomic.h>
 #include <dlfcn.h>
 #include <pthread.h>
+#include <mach/mach.h>
+#include <xpc/xpc.h>
 #include "bridge.h"
 #include "surface_order.h"
 #include "../../metal-linux/runtime/rate_map.h"
@@ -172,8 +174,11 @@ static _Atomic unsigned long long allocated;
 @public MTLTextureDescriptor *_d; NSMutableArray<NSMutableData *> *_planes; INXBuffer *_buffer; NSUInteger _offset, _bpr; INXTexture *_parent; uint64_t _gpu_handle;
     NSUInteger _lv0, _sl0, _plv;   /* 10.INIX-714: a view's first level and slice in the root texture, and the root's level count (plane indexing) */
     IOSurfaceRef _iosurface; NSUInteger _iosurfacePlane;   /* 14.INIX-817: IOSurface-backed texture (synced on CPU read/write and GPU bridge runs) */
+    IOSurfaceRef _shared;   /* mo-4zvmmv: the memory of a texture that other processes can open; _planes are windows of it */
 }
 - (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d;
+- (instancetype)initWithDevice:(id)dev sharedDescriptor:(MTLTextureDescriptor *)d;
+- (instancetype)initWithDevice:(id)dev sharedSurface:(IOSurfaceRef)surface;
 - (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d iosurface:(IOSurfaceRef)surface plane:(NSUInteger)plane;
 - (NSMutableData *)plane:(NSUInteger)level slice:(NSUInteger)slice;
 - (BOOL)writeRegion:(MTLRegion)r level:(NSUInteger)level slice:(NSUInteger)slice
@@ -392,21 +397,139 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
     return complete;
 }
 
+/* mo-4zvmmv: shared textures (newSharedTextureWithDescriptor:, MTLSharedTextureHandle). visionOS's compositor hands its layers' textures from process to process with them.
+ * The memory is one IOSurface that holds every slice and level packed, in the order of _planes, and the descriptor in its last bytes, so the surface of a handle is all that
+ * newSharedTextureWithHandle: needs. Nothing is copied between the processes: as on a GPU, what one writes the other reads, and the order is the callers' concern. */
+#define SHARED_MAGIC 0x54584e49u   /* 'INXT' */
+#define SHARED_ROW 16384u
+struct shared_desc { uint32_t magic, format, type, width, height, depth, levels, layers, usage, options; uint8_t swizzle[4]; };
+
+/* a window of a shared surface, as the NSMutableData that every texture path here reads and writes */
+@interface INXPlane : NSMutableData { @public uint8_t *_at; NSUInteger _n; id _surface; }
+@end
+@implementation INXPlane
+- (NSUInteger)length { return _n; }
+- (const void *)bytes { return _at; }
+- (void *)mutableBytes { return _at; }
+- (void)setLength:(NSUInteger)n { if (n != _n) [NSException raise:NSInvalidArgumentException format:@"a shared texture has a fixed size"]; }
+@end
+
+/* MTLSharedTextureHandle looks up the device of its surface among Metal's own devices (by the surface's kMetalRegistryID). None of those exists here, so its init gives nil
+ * and softmtl_handles() makes an alloc of that class one of these. The methods are the class's own list, as the Objective-C runtime prints it. */
+@interface INXTextureHandle : NSObject <NSSecureCoding> { @public IOSurfaceRef _surface; NSString *_label; }
+- (instancetype)initWithIOSurface:(IOSurfaceRef)surface label:(NSString *)label;
+- (instancetype)initWithMachPort:(mach_port_t)port;
+- (IOSurfaceRef)ioSurface;
+@end
+extern xpc_object_t IOSurfaceCreateXPCObject(IOSurfaceRef surface) NS_RETURNS_RETAINED;   /* the simulator SDK omits the XPC pair */
+extern IOSurfaceRef IOSurfaceLookupFromXPCObject(xpc_object_t object) CF_RETURNS_RETAINED;
+@class INXDevice;
+static INXDevice *the_device(void);
+@implementation INXTextureHandle
++ (BOOL)supportsSecureCoding { return YES; }
+- (Class)class { return NSClassFromString(@"MTLSharedTextureHandle"); }   /* also the name in an archive */
+- (BOOL)isKindOfClass:(Class)c { return [super isKindOfClass:c] || c == [self class]; }
+- (instancetype)initWithIOSurface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    self = [super init];
+    if (!self || !surface) return nil;
+    _surface = (IOSurfaceRef)CFRetain(surface); _label = [label copy];
+    return self;
+}
+- (instancetype)initWithMachPort:(mach_port_t)port
+{
+    IOSurfaceRef s = IOSurfaceLookupFromMachPort(port);
+    self = [self initWithIOSurface:s label:nil];
+    if (s) CFRelease(s);
+    return self;
+}
+- (instancetype)initWithCoder:(NSCoder *)c
+{
+    xpc_object_t x = [c isKindOfClass:[NSXPCCoder class]] ? [(NSXPCCoder *)c decodeXPCObjectOfType:XPC_TYPE_DICTIONARY forKey:@"ioSurface"] : nil;
+    IOSurfaceRef s = x ? IOSurfaceLookupFromXPCObject(x) : NULL;
+    self = [self initWithIOSurface:s label:[c decodeObjectOfClass:[NSString class] forKey:@"label"]];
+    if (s) CFRelease(s);
+    return self;
+}
+- (void)encodeWithCoder:(NSCoder *)c
+{
+    if (![c isKindOfClass:[NSXPCCoder class]]) [NSException raise:NSInvalidArgumentException format:@"a shared texture handle goes to another process only"];
+    [(NSXPCCoder *)c encodeXPCObject:IOSurfaceCreateXPCObject(_surface) forKey:@"ioSurface"];
+    [c encodeObject:_label forKey:@"label"];
+}
+- (void)dealloc { if (_surface) CFRelease(_surface); }
+- (IOSurfaceRef)ioSurface { return _surface; }
+- (mach_port_t)createMachPort { return IOSurfaceCreateMachPort(_surface); }
+- (NSString *)label { return _label; }
+- (id<MTLDevice>)device { return (id<MTLDevice>)the_device(); }
+@end
+static id texture_handle_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)c; (void)s; (void)z; return [INXTextureHandle alloc]; }
+
+static NSUInteger plane_bytes(MTLTextureDescriptor *d, NSUInteger level)
+{
+    struct pf p = pixfmt(d.pixelFormat);
+    NSUInteger w = levels_dim(d.width, level), h = levels_dim(d.height, level), z = levels_dim(d.depth, level);
+    return ((w + p.bw - 1) / p.bw) * ((h + p.bh - 1) / p.bh) * z * p.bytes * (d.sampleCount ? d.sampleCount : 1);
+}
+static NSUInteger texture_bytes(MTLTextureDescriptor *d)
+{
+    NSUInteger n = 0;
+    for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) n += plane_bytes(d, l);
+    return n * tex_slices(d);
+}
+static struct shared_desc *shared_trailer(IOSurfaceRef s)
+{
+    size_t n = IOSurfaceGetAllocSize(s); uint8_t *b = IOSurfaceGetBaseAddress(s);
+    return b && n >= sizeof(struct shared_desc) ? (struct shared_desc *)(b + (n - sizeof(struct shared_desc)) / 16 * 16) : NULL;
+}
+
 @implementation INXTexture
 + (Protocol *)proto { return @protocol(MTLTexture); }
-- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d
+- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d { return [self initWithDevice:dev descriptor:d shared:NULL]; }
+- (instancetype)initWithDevice:(id)dev sharedDescriptor:(MTLTextureDescriptor *)d
+{
+    /* "The texture's storage mode must be private" (Metal's own rule); a multisample texture's samples stay on the host */
+    if (d.storageMode != MTLStorageModePrivate || d.sampleCount > 1 || refuse_format(d.pixelFormat)) {
+        fprintf(stderr, "softmtl: no shared texture with storage mode %lu and %lu samples\n", (unsigned long)d.storageMode, (unsigned long)d.sampleCount); return nil; }
+    NSUInteger rows = (texture_bytes(d) + sizeof(struct shared_desc) + 16 + SHARED_ROW - 1) / SHARED_ROW;
+    IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{ (__bridge id)kIOSurfaceWidth: @(SHARED_ROW), (__bridge id)kIOSurfaceHeight: @(rows),
+                                                                   (__bridge id)kIOSurfaceBytesPerElement: @1, (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'L008') });
+    struct shared_desc *t = s ? shared_trailer(s) : NULL;
+    if (!t) { fprintf(stderr, "softmtl: no surface for a shared texture of %lu bytes\n", (unsigned long)texture_bytes(d)); if (s) CFRelease(s); return nil; }
+    MTLTextureSwizzleChannels c = d.swizzle;
+    *t = (struct shared_desc){ SHARED_MAGIC, (uint32_t)d.pixelFormat, (uint32_t)d.textureType, (uint32_t)d.width, (uint32_t)d.height, (uint32_t)d.depth, (uint32_t)d.mipmapLevelCount,
+                               (uint32_t)d.arrayLength, (uint32_t)d.usage, (uint32_t)d.resourceOptions, { c.red, c.green, c.blue, c.alpha } };
+    self = [self initWithDevice:dev descriptor:d shared:s];
+    CFRelease(s);
+    return self;
+}
+- (instancetype)initWithDevice:(id)dev sharedSurface:(IOSurfaceRef)surface
+{
+    struct shared_desc *p = shared_trailer(surface), t;
+    if (!p || p->magic != SHARED_MAGIC) { fprintf(stderr, "softmtl: surface %u of a texture handle is no shared texture\n", IOSurfaceGetID(surface)); return nil; }
+    t = *p;   /* the other process can still write to it */
+    MTLTextureDescriptor *d = [MTLTextureDescriptor new];
+    d.textureType = t.type; d.pixelFormat = t.format; d.width = t.width; d.height = t.height; d.depth = t.depth; d.mipmapLevelCount = t.levels; d.arrayLength = t.layers;
+    d.usage = t.usage; d.resourceOptions = t.options; d.swizzle = MTLTextureSwizzleChannelsMake(t.swizzle[0], t.swizzle[1], t.swizzle[2], t.swizzle[3]);
+    return [self initWithDevice:dev descriptor:d shared:surface];
+}
+- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d shared:(IOSurfaceRef)shared
 {
     self = [super init];
     if (!self || refuse_format(d.pixelFormat)) return nil;
+    NSUInteger at = 0;
+    if (shared && texture_bytes(d) > IOSurfaceGetAllocSize(shared) - sizeof(struct shared_desc)) return nil;
     _device = dev; _d = [d copy];
     _planes = [NSMutableArray array]; _plv = d.mipmapLevelCount;
-    struct pf p = pixfmt(d.pixelFormat);
-    NSUInteger slices = d.arrayLength * (d.textureType == MTLTextureTypeCube || d.textureType == MTLTextureTypeCubeArray ? 6 : 1);
+    if (shared) _shared = (IOSurfaceRef)CFRetain(shared);
+    NSUInteger slices = tex_slices(d);
     for (NSUInteger s = 0; s < slices; s++)
         for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) {
-            NSUInteger w = levels_dim(d.width, l), h = levels_dim(d.height, l), z = levels_dim(d.depth, l);
-            NSUInteger n = ((w + p.bw - 1) / p.bw) * ((h + p.bh - 1) / p.bh) * z * p.bytes * (d.sampleCount ? d.sampleCount : 1);
-            [_planes addObject:[NSMutableData dataWithLength:n]];
+            NSUInteger n = plane_bytes(d, l);
+            if (shared) {
+                INXPlane *p = [INXPlane new]; p->_at = (uint8_t *)IOSurfaceGetBaseAddress(shared) + at; p->_n = n; p->_surface = (__bridge id)shared; at += n;
+                [_planes addObject:p];
+            } else [_planes addObject:[NSMutableData dataWithLength:n]];
             atomic_fetch_add(&allocated, n);
         }
     gpu_newtex(self);
@@ -426,7 +549,7 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
     }
     return self;
 }
-- (void)dealloc { if (_iosurface) CFRelease(_iosurface); smb_free(1, _rid); }
+- (void)dealloc { if (_iosurface) CFRelease(_iosurface); if (_shared) CFRelease(_shared); smb_free(1, _rid); }
 - (NSMutableData *)plane:(NSUInteger)level slice:(NSUInteger)slice
 {
     NSUInteger i = (slice + _sl0) * _plv + level + _lv0;
@@ -441,7 +564,12 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
 - (NSUInteger)sampleCount { return _d.sampleCount; }
 - (NSUInteger)arrayLength { return _d.arrayLength; }
 - (MTLTextureUsage)usage { return _d.usage; }
-- (BOOL)isShareable { return _iosurface != NULL; }
+- (BOOL)isShareable { return _shared || _iosurface; }
+- (id)newSharedTextureHandle
+{
+    if (!_shared) { fprintf(stderr, "softmtl: no shared handle for texture %p\n", self); return nil; }
+    return [[INXTextureHandle alloc] initWithIOSurface:_shared label:_label];
+}
 - (IOSurfaceRef)iosurface { return _iosurface; }
 - (NSUInteger)iosurfacePlane { return _iosurfacePlane; }
 - (BOOL)isFramebufferOnly { return NO; }
@@ -1972,6 +2100,7 @@ static BOOL gpu_run(INXSeg *g)
     if (!g->_dispatches && !g->_draws && !g->_res.count) return YES;
     NSMutableData *m = [NSMutableData data];
     NSMutableSet<INXTexture *> *writeback = [NSMutableSet set];
+    NSMutableDictionary<NSNumber *, NSNumber *> *sent = [NSMutableDictionary dictionary];   /* mo-4zvmmv: where a shared texture's contents are in m, by texture ID */
     for (id r in g->_res) {
         if ([r isKindOfClass:[INXBuffer class]]) {
             INXBuffer *b = r; uint32_t h[2] = { b->_rid, 0 };
@@ -1993,6 +2122,7 @@ static BOOL gpu_run(INXSeg *g)
             uint32_t h[2] = { t->_rid, 0 }; NSUInteger n = 0;   /* a root: all its planes, slice-major (mtlwire.h MR_TEX) */
             for (NSData *pl in t->_planes) n += pl.length;
             struct mw_rec rec = { MR_TEX, 0, 8 + n }; [m appendBytes:&rec length:sizeof rec]; [m appendBytes:h length:8];
+            if (t->_shared) sent[@(t->_rid)] = @(m.length);
             for (NSData *pl in t->_planes) [m appendData:pl];
         }
     }
@@ -2025,8 +2155,10 @@ static BOOL gpu_run(INXSeg *g)
             if (size != n) { complete = NO; continue; }
             buffer_texture_transfer(t, (const uint8_t *)d);
             NSUInteger at = 0;
+            const char *before = t->_shared ? (const char *)m.bytes + sent[@(rid)].unsignedIntegerValue : NULL;
             for (NSMutableData *pl in t->_planes) {
-                memcpy(pl.mutableBytes, d + at, pl.length);
+                /* mtlhost sends the textures that a run only read back too, and another process can have written to a shared one in the meantime */
+                if (!before || memcmp(before + at, d + at, pl.length)) memcpy(pl.mutableBytes, d + at, pl.length);
                 at += pl.length;
             }
             if ([writeback containsObject:t]) {
@@ -2719,6 +2851,14 @@ static void gpu_rpipe(INXState *s, MTLRenderPipelineDescriptor *d)
     if (planeCount ? plane >= planeCount : plane > 0) return nil;
     return [[INXTexture alloc] initWithDevice:self descriptor:d iosurface:surface plane:plane];
 }
+- (BOOL)supportsSharedTextureHandles { return YES; }
+- (id<MTLTexture>)newSharedTextureWithDescriptor:(MTLTextureDescriptor *)d { return d ? [[INXTexture alloc] initWithDevice:self sharedDescriptor:d] : nil; }
+- (id<MTLTexture>)newSharedTextureWithHandle:(id)h
+{
+    IOSurfaceRef s = [h respondsToSelector:@selector(ioSurface)] ? [(INXTextureHandle *)h ioSurface] : NULL;
+    if (!s) { fprintf(stderr, "softmtl: a shared texture handle without a surface\n"); return nil; }
+    return [[INXTexture alloc] initWithDevice:self sharedSurface:s];
+}
 - (MTLSizeAndAlign)heapTextureSizeAndAlignWithDescriptor:(MTLTextureDescriptor *)d
 {
     INXTexture *t = [[INXTexture alloc] initWithDevice:self descriptor:d];
@@ -2938,6 +3078,12 @@ __attribute__((used, section("__DATA,__interpose"))) static const struct { const
     { (const void *)softmtl_copy_all_observer, (const void *)MTLCopyAllDevicesWithObserver },
 #endif
 };
+
+__attribute__((constructor)) static void softmtl_handles(void)
+{
+    Class c = passthrough() ? Nil : NSClassFromString(@"MTLSharedTextureHandle");
+    if (c) class_addMethod(object_getClass(c), @selector(allocWithZone:), (IMP)texture_handle_alloc, "@@:^{_NSZone=}");
+}
 
 /* INIX_SOFTMTL_SYM=ADDR,ADDR,...: print dladdr's image and nearest exported symbol for each address at load (as a crash report's
  * symbolication would), to name the frames of a dxrun backtrace (DXRUN_BT). */

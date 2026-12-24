@@ -102,7 +102,8 @@ cat "$evidence/iosurface.log"
 for result in 'com.apple.metal.simulator bootstrap lookup' \
     'IOSurface Mach port across simulator processes and Metal plane read/write' \
     'IOSurface XPC object across simulator processes' \
-    'IOSurface Mach port of a surface its sender has released'; do
+    'IOSurface Mach port of a surface its sender has released' \
+    'shared Metal texture across simulator processes'; do
     grep -Fxq "PASS $result" "$evidence/iosurface.log"
 done
 test "$metal_rc" -eq 0 && test "$cmp_rc" -eq 0
