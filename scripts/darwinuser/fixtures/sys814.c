@@ -274,6 +274,35 @@ static int vm_read_copy(void)
     return 0;
 }
 
+/* mo-4zvmmv: __ulock_wait and __ulock_wake with the shared operations (os_sync_wait_on_address with its SHARED flag) reach another process that maps the
+ * same page, as on xnu. dxrun woke only the waiters of the caller's own process, so a Metal shared event had no way to end a wait elsewhere. */
+extern int __ulock_wait2(uint32_t operation, void *addr, uint64_t value, uint64_t timeout, uint64_t value2);
+extern int __ulock_wake(uint32_t operation, void *addr, uint64_t wake_value);
+static int ulock_shared(void)
+{
+    enum { SHARED32 = 3, SHARED64 = 6, WAKE_ALL = 0x100 };
+    static const uint32_t ops[] = { SHARED32, SHARED64 };
+    volatile uint64_t *w = mmap(NULL, 16384, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0);
+    if (w == MAP_FAILED) { printf("sys814: ulock-shared FAIL mmap %d\n", errno); return 1; }
+    for (int i = 0; i < 2; i++) {
+        uint32_t op = ops[i]; volatile uint64_t *v = w + 16 * i, *in = v + 1;
+        errno = 0;
+        if (__ulock_wake(op | WAKE_ALL, (void *)v, 0) != -1 || errno != ENOENT) { printf("sys814: ulock-shared FAIL op %u: a wake without a waiter gave errno %d\n", op, errno); return 1; }
+        errno = 0;
+        if (__ulock_wait2(op, (void *)v, 0, 20000000, 0) != -1 || errno != ETIMEDOUT) { printf("sys814: ulock-shared FAIL op %u: a wait of 20 ms gave errno %d\n", op, errno); return 1; }
+        fflush(stdout);
+        pid_t c = fork();
+        if (!c) { *in = 1; int r = __ulock_wait2(op, (void *)v, 0, 5000000000ull, 0); _exit(r >= 0 && *v == 7 ? 0 : errno == ETIMEDOUT ? 8 : 9); }
+        while (!*in) usleep(1000);
+        usleep(300000);
+        *v = 7;
+        int woke = __ulock_wake(op | WAKE_ALL, (void *)v, 0), st = -1;
+        if (waitpid(c, &st, 0) != c || st || woke) { printf("sys814: ulock-shared FAIL op %u: the wake gave %d, the waiter in the other process status 0x%x\n", op, woke, st); return 1; }
+    }
+    munmap((void *)w, 16384);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -288,6 +317,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "posix-sem")) bad = posix_sem();
     else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
     else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
+    else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;

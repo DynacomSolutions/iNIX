@@ -595,6 +595,9 @@ static int port_is_live_thread(u32 name)
 
 #define ULF_NO_ERRNO 0x01000000
 #define ULF_WAKE_ALL 0x100
+/* mo-4zvmmv: UL_COMPARE_AND_WAIT_SHARED (3), UL_UNFAIR_LOCK64_SHARED (4) and UL_COMPARE_AND_WAIT64_SHARED (6), which the public os_sync_*_on_address
+ * calls use for a word in shared memory: xnu finds the waiters of every process that maps the page. With a private futex only this process's own. */
+static int ul_shared(u32 op) { op &= 0xff; return op == 3 || op == 4 || op == 6; }
 
 long dx_ulock_wait(u64 *a, u64 *ret, int v2)
 {
@@ -632,7 +635,8 @@ long dx_ulock_wait(u64 *a, u64 *ret, int v2)
     }
     if (rv == 0 && cur == (is64 ? val : (u32)val)) {
         struct l_timespec ts = { (i64)(timeout_ns / 1000000000ul), (i64)(timeout_ns % 1000000000ul) };
-        int fr = dx_futex_wait_sig((volatile int *)addr, (int)(u32)val, timeout_ns ? &ts : NULL);
+        int fr = ul_shared(op) ? (int)dx_lsys_sig(L_futex, (long)addr, L_FUTEX_WAIT, (long)(int)(u32)val, (long)(timeout_ns ? &ts : NULL), 0, 0)
+                               : dx_futex_wait_sig((volatile int *)addr, (int)(u32)val, timeout_ns ? &ts : NULL);
         if (fr == -110) rv = -60; /* ETIMEDOUT */
         else if (fr == -4) rv = -4;
     }
@@ -650,6 +654,10 @@ long dx_ulock_wake(u64 *a, u64 *ret)
 {
     u32 op = (u32)a[0]; u64 addr = a[1];
     (void)ret;
+    if (ul_shared(op)) { /* the waiters can be in any process, so only the kernel can count them */
+        if (lsys6(L_futex, addr, L_FUTEX_WAKE, (op & ULF_WAKE_ALL) ? 0x7fffffff : 1, 0, 0, 0) > 0) return 0;
+        return (op & ULF_NO_ERRNO) ? DX_RAW_NEG(-2) : -2; /* ENOENT */
+    }
     dx_lock(&ulock_l);
     struct uwait *w = uw_get(addr, 0);
     int waiters = w ? w->waiters : 0;
