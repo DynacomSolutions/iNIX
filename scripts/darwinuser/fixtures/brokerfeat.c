@@ -134,6 +134,22 @@ static void local(void)
     CHECK(mach_port_type(ME, x, &t) == KERN_SUCCESS && (t & MACH_PORT_TYPE_DEAD_NAME), "x type 0x%x", t);
     mach_port_urefs_t r = 0;
     CHECK(mach_port_get_refs(ME, x, MACH_PORT_RIGHT_DEAD_NAME, &r) == KERN_SUCCESS && r == 2, "dead name urefs %u", r);
+    /* mo-4zvmmv: two ports watch each other, then the program gives back its send rights. The rights of the two requests are the kernel's: the calls
+     * drop the send rights, no MACH_NOTIFY_SEND_ONCE comes, and no send-once right shows under either name (ipc_right_dealloc, ipc_right_info) */
+    mach_port_t m = newport(1), n = newport(1);
+    CHECK(request(m, MACH_NOTIFY_DEAD_NAME, 1, n, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "m watched on n");
+    CHECK(request(n, MACH_NOTIFY_DEAD_NAME, 1, m, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "n watched on m");
+    CHECK(mach_port_type(ME, m, &t) == KERN_SUCCESS && (t & 0x1f0000) == MACH_PORT_TYPE_SEND_RECEIVE, "watched type 0x%x", t);
+    CHECK(mach_port_deallocate(ME, m) == KERN_SUCCESS && mach_port_deallocate(ME, n) == KERN_SUCCESS, "give back the send rights");
+    nothing_on(m); nothing_on(n);
+    CHECK(mach_port_type(ME, m, &t) == KERN_SUCCESS && (t & 0x1f0000) == MACH_PORT_TYPE_RECEIVE, "type 0x%x after the send right went", t);
+    /* a cancelled request hands its right back, and dropping that right is what sends MACH_NOTIFY_SEND_ONCE */
+    CHECK(request(m, MACH_NOTIFY_DEAD_NAME, 0, MACH_PORT_NULL, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && prev, "cancel");
+    CHECK(mach_port_deallocate(ME, prev) == KERN_SUCCESS, "deallocate the cancelled request's right");
+    recv_on(n, &b, MACH_NOTIFY_SEND_ONCE);
+    nothing_on(m);
+    printf("brokerfeat parent: a pending request keeps its send-once right when the program gives back the port's send right\n");
+
     /* send-possible with sync on a dead name is immediate: a dead-name notification and one more reference */
     CHECK(request(x, MACH_NOTIFY_SEND_POSSIBLE, 1, q, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "send-possible");
     recv_on(q, &b, MACH_NOTIFY_DEAD_NAME);

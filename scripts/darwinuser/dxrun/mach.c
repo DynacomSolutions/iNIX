@@ -93,6 +93,11 @@ struct dx_port {
     /* 10.INIX-659: notification requests, each the name of a send-once right this space holds for it (mach_port_request_notification).
      * dnreq is the entry's one request slot (dead-name, or send-possible when spreq); nsreq and pdreq belong to the receive right. */
     u32 nsreq, dnreq, pdreq; int spreq;
+    /* mo-4zvmmv: how many of sorefs belong to pending notification requests. xnu keeps such a right in the kernel, never in the space, so no call of
+     * the program drops, moves or sees it. Without the count, two ports that watch each other for MACH_NOTIFY_DEAD_NAME (the ring buffer pairs of the
+     * visionOS runtime's wakeboardd) lost their requests when the program gave back a send right with mach_port_deallocate: the request's right went
+     * first, and each port got a false MACH_NOTIFY_SEND_ONCE. */
+    u32 kso;
     u32 grants; /* remote entry: send rights the broker counts for this process (released when srefs reaches 0) */
     u64 timer_deadline; int timer_armed;
     void (*kq_hook)(u32 name);
@@ -405,6 +410,9 @@ static void leave_set(struct dx_port *m, u32 member, u32 set)
     for (int i = 0; i < m->npsets; i++) if (m->psets[i] == set) { m->psets[i] = m->psets[--m->npsets]; break; }
 }
 
+/* the send-once rights the program itself holds under this name (mo-4zvmmv) */
+static u32 own_so(struct dx_port *p) { return p->sorefs > p->kso ? p->sorefs - p->kso : 0; }
+
 /* ---- notifications (10.INIX-659) ----
  * Messages as osfmk/ipc/ipc_notify.c sends them, in the receiver's form: MACH_MSGH_BITS(0, MOVE_SEND_ONCE), the request's send-once right as
  * the destination, mach_msg_id MACH_NOTIFY_*; dead-name, port-deleted and send-possible carry NDR + the name, no-senders NDR + mscount. */
@@ -464,10 +472,10 @@ static void release_send(u32 name, struct dx_port *p)
 /* a send-once right destroyed unused: its port gets MACH_NOTIFY_SEND_ONCE (from the broker when the port is in another process) */
 static void sendonce_dropped(u32 name, struct dx_port *p)
 {
-    if (!p->sorefs) return;
+    if (!own_so(p)) return;
     if (p->remote && p->kind == P_NORMAL) { p->sorefs--; defer_rel(p, 0, 1); }
     else if (p->kind == P_DEAD) p->sorefs--;
-    else note_sendonce(name);
+    else { p->kso++; note_sendonce(name); } /* the right goes to the kernel, which sends the notification on it */
 }
 
 static void drain_queue(struct dx_port *p)
@@ -504,7 +512,7 @@ static int drop_recv(u32 name, struct dx_port *p)
     if (p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return 0; }
     drain_queue(p);
     while (p->npsets) leave_set(p, name, p->psets[0]);
-    if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; dead_fire(name, p); }
+    if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
     else entry_free(name, p);
     return 0;
 }
@@ -581,7 +589,7 @@ void dx_thread_port_gone(u32 name)
     if (p && p->kind == P_THREAD) {
         exc_thread_clear(p);
         if (p->srefs) p->srefs--;
-        if (p->srefs || p->sorefs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; dead_fire(name, p); }
+        if (p->srefs || p->sorefs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
         else destroy_port(name);
     }
     dx_unlock(&ipc);
@@ -594,7 +602,7 @@ static u32 port_type(struct dx_port *p)
     if (p->kind == P_DEAD) return p->srefs ? 0x100000 : 0;
     if (p->srefs) t |= 0x10000;
     if (p->recv) t |= 0x20000;
-    if (p->sorefs) t |= 0x40000;
+    if (own_so(p)) t |= 0x40000;
     return t;
 }
 
@@ -672,7 +680,7 @@ static int port_deallocate(u32 name)
     struct dx_port *p = lookup(name);
     if (!p) { dx_unlock(&ipc); return name ? KERN_INVALID_NAME : KERN_SUCCESS; }
     if (p->kind == P_DEAD) { if (p->srefs) p->srefs--; if (!p->srefs) dead_free(p); }
-    else if (p->sorefs) sendonce_dropped(name, p);
+    else if (own_so(p)) sendonce_dropped(name, p);
     else if (p->srefs) release_send(name, p);
     else if (p->kind == P_TASK || p->kind == P_HOST || p->kind == P_THREAD || p->kind == P_CLOCK || p->kind == P_IOKIT || p->kind == P_IDTOKEN) { }
     else { dx_unlock(&ipc); return KERN_INVALID_RIGHT; }
@@ -959,6 +967,7 @@ static void kdeliver(u32 to, u32 *m, u32 size)
     struct dx_port *p = lookup(to);
     if (!p) return;
     if (p->kind == P_DEAD) { if (p->srefs && !--p->srefs) dead_free(p); return; } /* a send-once right turned dead name: the message is destroyed */
+    if (p->kso) p->kso--; /* the request's right is used up below, or by bk_send */
     if (p->remote) {
         u32 h[6] = { (m[0] & MSGH_COMPLEX) | MT_MOVE_SEND_ONCE, size, to, 0, 0, m[5] };
         bk_send(5 /* BK_SEND */, h, (u8 *)m, size, MT_MOVE_SEND_ONCE, 0);
@@ -971,6 +980,14 @@ static void kdeliver(u32 to, u32 *m, u32 size)
         ((u32 *)q->data)[3] = to;
         enqueue(p, q);
     } else if (p->kind == P_NORMAL && !p->srefs && !p->sorefs) entry_free(to, p);
+}
+
+/* the right of a request that is cancelled or replaced goes back to the program (`previous`) */
+static u32 req_handback(u32 n)
+{
+    struct dx_port *p = n ? lookup(n) : NULL;
+    if (p && p->kso) p->kso--;
+    return n;
 }
 
 /* mach_port_request_notification (osfmk/ipc/mach_port.c, ipc_right_request_alloc). notify/poly: the send-once right for the
@@ -987,8 +1004,8 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
     struct dx_port *p = lookup(name), *np = notify ? lookup(notify) : NULL;
     int r = KERN_SUCCESS;
     if (!p) { dx_unlock(&ipc); return KERN_INVALID_NAME; }
-    if (notify && (!np || (poly == MT_MAKE_SEND_ONCE ? !np->recv : poly == MT_MOVE_SEND_ONCE ? !np->sorefs : 1))) { dx_unlock(&ipc); return KERN_INVALID_CAPABILITY; }
-#define TAKE() do { if (notify && poly == MT_MAKE_SEND_ONCE) np->sorefs++; } while (0)
+    if (notify && (!np || (poly == MT_MAKE_SEND_ONCE ? !np->recv : poly == MT_MOVE_SEND_ONCE ? !own_so(np) : 1))) { dx_unlock(&ipc); return KERN_INVALID_CAPABILITY; }
+#define TAKE() do { if (notify) { if (poly == MT_MAKE_SEND_ONCE) np->sorefs++; np->kso++; } } while (0)
     if (msgid == N_PORT_DESTROYED || msgid == N_NO_SENDERS) {
         if (!p->recv) r = KERN_INVALID_RIGHT;
         else if (msgid == N_PORT_DESTROYED) {
@@ -996,7 +1013,7 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
             else { TAKE(); p->pdreq = notify; }
         } else {
             TAKE();
-            *previous = p->nsreq; p->nsreq = notify;
+            *previous = req_handback(p->nsreq); p->nsreq = notify;
             /* fires at once when there are no send rights and sync <= mscount; otherwise when the send rights next reach 0 */
             if (notify && !p->srefs && !p->exc_refs) {
                 if (p->gid) defer_ns(name, sync <= p->mscount);
@@ -1013,7 +1030,7 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
         } else if (!p->srefs && !p->sorefs && !p->recv) r = KERN_INVALID_RIGHT;
         else {
             TAKE();
-            *previous = p->dnreq; p->dnreq = notify; p->spreq = msgid == N_SEND_POSSIBLE;
+            *previous = req_handback(p->dnreq); p->dnreq = notify; p->spreq = msgid == N_SEND_POSSIBLE;
             /* armed send-possible fires when the queue is not full; dxrun queues have no limit, so at once */
             if (notify && msgid == N_SEND_POSSIBLE && sync) { p->dnreq = 0; p->spreq = 0; note_word(notify, N_SEND_POSSIBLE, name); }
         }
@@ -1159,7 +1176,7 @@ static int msg_send(u32 *hdr, u8 *buf, u32 size, u64 opt, u32 timeout)
     }
     if (p->remote) { int kr = bk_send(5 /* BK_SEND */, hdr, buf, size, dd, rd); bk_flush(); dx_unlock(&ipc); return kr; }
     if (p->kind == P_NORMAL && !p->recv) { dx_unlock(&ipc); return MACH_SEND_INVALID_DEST; }
-    if (dd == MT_MOVE_SEND_ONCE && p->sorefs) p->sorefs--;
+    if (dd == MT_MOVE_SEND_ONCE && own_so(p)) p->sorefs--;
     else if (dd == MT_MOVE_SEND && p->srefs) p->srefs--;
     u32 h2[6]; memcpy(h2, hdr, 24); h2[1] = size;
     struct qmsg *m = build_qmsg(h2, buf, size, dd, rd);
@@ -1273,7 +1290,7 @@ static void kreply(u32 rport, struct qmsg *q)
         if (kr) DX_TRACE(1, "dxrun: reply id %u to another process failed 0x%x\n", m[5], kr);
         bk_flush(); dx_free(q); return;
     }
-    if (rp && rp->sorefs) rp->sorefs--;
+    if (rp && own_so(rp)) rp->sorefs--;
     if (rp && rp->recv) enqueue(rp, q); else dx_free(q);
 }
 static u32 exc_guard_behavior; /* task_set_exc_guard_behavior (9.INIX-679) */
@@ -2025,7 +2042,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
             if (n && n != ~0u) carry_right(n, MT_COPY_SEND);
         }
         struct dx_port *rq = lookup(reply);
-        if (rq && rq->sorefs) rq->sorefs--;
+        if (rq && own_so(rq)) rq->sorefs--;
         if (rq && rq->recv) enqueue(rq, q); else dx_free(q);
         dx_unlock(&ipc);
         return 0;
@@ -2346,7 +2363,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         if (p) switch (a[1]) {
             case 0: r = p->kind == P_DEAD ? 0 : p->srefs; break;
             case 1: r = p->recv ? 1 : 0; break;
-            case 2: r = p->sorefs; break;
+            case 2: r = own_so(p); break;
             case 3: r = p->kind == P_SET; break;
             case 4: r = p->kind == P_DEAD ? p->srefs : 0; break;
         }
@@ -2406,7 +2423,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
                 if (!p->srefs) kr = KERN_INVALID_RIGHT;
                 break;
             case MT_MOVE_SEND_ONCE:
-                if (!p->sorefs) kr = KERN_INVALID_RIGHT;
+                if (!own_so(p)) kr = KERN_INVALID_RIGHT;
                 break;
             default: kr = KERN_INVALID_VALUE;
         }
@@ -3502,7 +3519,7 @@ static int bk_export_ctx(u32 name, u32 disp, u64 *gid, u32 *flags, struct bkctx 
         }
         break;
     case MT_MOVE_SEND_ONCE:
-        if (p->sorefs) { p->sorefs--; if (c) bk_record_undo(c, name, BK_U_SOREF); }
+        if (own_so(p)) { p->sorefs--; if (c) bk_record_undo(c, name, BK_U_SOREF); }
         break;
     case MT_MAKE_SEND:
         p->mscount++;
@@ -3665,7 +3682,7 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
         for (u32 i = 0; i < ndeal; i++) lsys2(L_munmap, dl[i].addr, dl[i].len);
         if (op == BK_SEND) { /* the send used up the destination right */
             dp = lookup(hdr[2]);
-            if (dp && dd == MT_MOVE_SEND_ONCE && dp->sorefs) dp->sorefs--;
+            if (dp && dd == MT_MOVE_SEND_ONCE && own_so(dp)) dp->sorefs--;
             else if (dp && dd == MT_MOVE_SEND && dp->srefs) { dp->srefs--; send_dropped(hdr[2], dp); }
             bk_check_free(hdr[2]);
         }
@@ -3773,7 +3790,7 @@ static void bk_dead(u64 gid)
             evlink_kill(p->evlink);
             evlink_put(p->evlink); p->evlink = NULL;
         }
-        p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; p->grants = 0;
+        p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; p->grants = 0;
         if (!p->srefs && !p->exc_refs) p->srefs = 1;
         dead_fire(n, p);
         bk_flush();
@@ -4144,8 +4161,8 @@ static int xtask_call(u32 task, u32 id, const u32 *args, u32 words, u32 *out, u3
 
 /* DXK_SHARE, in the source task: the pages of [addr, addr+size) become a MAP_SHARED mapping of a memfd that holds what they held.
  * out: pid, fd, the offset of addr in the fd (u64), the protection (VM_PROT_*) */
-static struct { u64 lo, hi; int fd; } shares[128];
-static int nshares;
+static struct share { u64 lo, hi; int fd; } *shares; /* grows: wakeboardd shares six ranges for each client that connects (mo-4zvmmv) */
+static int nshares, capshares;
 DX_LOCK(shlock);
 static int xtask_share(u64 addr, u64 size, u32 *out)
 {
@@ -4156,7 +4173,8 @@ static int xtask_share(u64 addr, u64 size, u32 *out)
     dx_lock(&shlock);
     for (int i = 0; i < nshares; i++) if (lo >= shares[i].lo && hi <= shares[i].hi) { fd = shares[i].fd; base = shares[i].lo; break; }
     if (fd < 0) {
-        if (!(prot & PROT_READ) || nshares >= (int)(sizeof shares / sizeof shares[0])) { dx_unlock(&shlock); return KERN_INVALID_ADDRESS; }
+        if (!(prot & PROT_READ)) { dx_unlock(&shlock); return KERN_INVALID_ADDRESS; }
+        if (nshares == capshares) { capshares = capshares ? capshares * 2 : 64; shares = dx_realloc(shares, (size_t)capshares * sizeof *shares); }
         fd = (int)lsys2(L_memfd_create, "dxrun-shared", 0);
         if (fd < 0) { dx_unlock(&shlock); return KERN_RESOURCE_SHORTAGE; }
         u64 len = hi - lo, done = 0;
