@@ -43,6 +43,9 @@ struct hdr {
     struct plane_hdr planes[INIX_MAX_PLANES];
     inix_surface_lock_word pixel_lock;  // Both lock words are zero in older headers.
     inix_surface_lock_word metal_completion;
+    // mo-4zvmmv: Mach ports to this surface that nobody has looked up yet, whether its creator has released it, whether the file has lost its name
+    _Atomic int32_t ports;
+    _Atomic uint32_t released, unnamed;
 };
 
 static const char *dir(void) {
@@ -65,6 +68,19 @@ void inix_iosurf_log(const char *fmt, ...) {
     int fd = open(p, O_WRONLY | O_APPEND | O_CREAT, 0644); if (fd >= 0) { write(fd, b, n); close(fd); }
 }
 
+// mo-4zvmmv: a Mach port holds its surface on a Mac, so a sender may release the surface before the receiver looks the port up. QuartzCore does, and
+// backboardd's render server then read through the NULL of the lookup. The file keeps its name until the creator has released the surface and every port
+// has been looked up; the process that finds both true removes it. A port that nobody looks up leaves the file, as a killed creator does.
+static void drop_name(struct hdr *h) {
+    if (!atomic_load(&h->released) || atomic_load(&h->ports) > 0 || atomic_exchange(&h->unnamed, 1)) return;
+    char p[1100]; snprintf(p, sizeof p, "%s/%u", dir(), h->id); unlink(p);
+}
+static void port_taken(struct hdr *h) {
+    int32_t n = atomic_load(&h->ports);
+    while (n > 0 && !atomic_compare_exchange_weak(&h->ports, &n, n - 1)) { }   // a second look-up of one port takes nothing
+    drop_name(h);
+}
+
 @interface INIXSurface : NSObject <INIXSurfaceSync> {
 @public
     struct hdr *h;
@@ -83,8 +99,8 @@ static const struct plane_hdr *plane_at(INIXSurface *s, NSUInteger i) {
 @implementation INIXSurface
 - (unsigned long)_cfTypeID { return IOSurfaceGetTypeID(); }   // the framework's own type: CFGetTypeID(s) == IOSurfaceGetTypeID()
 - (void)dealloc {
-    if (creator) { char p[1100]; snprintf(p, sizeof p, "%s/%u", dir(), h->id); unlink(p); }
     if (h) {
+        if (creator) { atomic_store(&h->released, 1); drop_name(h); }
         munmap(h, maplen);
         close(fd);
     }
@@ -318,10 +334,11 @@ static mach_port_t my_CreateMachPort(IOSurfaceRef s) {
     vm_address_t a = 0; vm_size_t sz = 16384; mach_port_t port = MACH_PORT_NULL;
     if (vm_allocate(mach_task_self(), &a, sz, VM_FLAGS_ANYWHERE) != KERN_SUCCESS) return MACH_PORT_NULL;
     ((uint32_t *)(uintptr_t)a)[0] = PMAGIC; ((uint32_t *)(uintptr_t)a)[1] = S(s)->h->id;
+    atomic_fetch_add(&S(s)->h->ports, 1);
     memory_object_size_t esz = sz;
     kern_return_t kr = mach_make_memory_entry_64(mach_task_self(), &esz, (memory_object_offset_t)a, VM_PROT_READ | VM_PROT_WRITE | MAP_MEM_VM_COPY, &port, MACH_PORT_NULL);
     vm_deallocate(mach_task_self(), a, sz);
-    if (kr != KERN_SUCCESS) { inix_iosurf_log("IOSurfaceCreateMachPort id %u: memory entry failed (%d)", S(s)->h->id, kr); return MACH_PORT_NULL; }
+    if (kr != KERN_SUCCESS) { port_taken(S(s)->h); inix_iosurf_log("IOSurfaceCreateMachPort id %u: memory entry failed (%d)", S(s)->h->id, kr); return MACH_PORT_NULL; }
     inix_iosurf_log("IOSurfaceCreateMachPort id %u -> port 0x%x", S(s)->h->id, port);
     return port;
 }
@@ -334,6 +351,7 @@ static IOSurfaceRef my_LookupFromMachPort(mach_port_t port) {
     vm_deallocate(mach_task_self(), a, sz);
     if (m != PMAGIC) { inix_iosurf_log("IOSurfaceLookupFromMachPort 0x%x: not a surface port", port); return NULL; }
     INIXSurface *s = map_id(id);
+    if (s) port_taken(s->h);
     inix_iosurf_log("IOSurfaceLookupFromMachPort 0x%x -> id %u%s", port, id, s ? "" : " (no such surface)");
     return s ? (__bridge_retained IOSurfaceRef)s : NULL;
 }

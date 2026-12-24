@@ -111,6 +111,22 @@ static void child(void) {
     CHECK(result && xpc_dictionary_get_bool(result, "accepted"));
     CFRelease(xpc_surface);
     CFRelease(surface);
+
+    /* mo-4zvmmv: the port alone holds the surface: the sender releases it before the receiver has the message */
+    IOSurfaceRef lent = make_surface();
+    CHECK(lent);
+    uint8_t *lent_chroma = check_planes(lent);
+    lent_chroma[0] = 71;
+    lent_chroma[chroma_stride] = 73;
+    msg.id = IOSurfaceGetID(lent);
+    msg.surface.name = IOSurfaceCreateMachPort(lent);
+    msg.surface.disposition = MACH_MSG_TYPE_MOVE_SEND;
+    msg.header.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, 0) | MACH_MSGH_BITS_COMPLEX;
+    msg.header.msgh_local_port = MACH_PORT_NULL;
+    msg.header.msgh_id = 793;
+    CHECK(MACH_PORT_VALID(msg.surface.name));
+    CFRelease(lent);
+    CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
 }
 
 static void check_service(void) {
@@ -205,6 +221,16 @@ static void parent(const char *self) {
     CFRelease(reopened);
     CFRelease(surface);
     puts("PASS IOSurface XPC object across simulator processes");
+
+    CHECK(mach_msg(&msg->header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof buffer, receive, 15000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(msg->header.msgh_id == 793 && msg->surface.type == MACH_MSG_PORT_DESCRIPTOR);
+    IOSurfaceRef lent = IOSurfaceLookupFromMachPort(msg->surface.name);
+    CHECK(lent && IOSurfaceGetID(lent) == msg->id);
+    const uint8_t *lent_chroma = check_planes(lent);
+    CHECK(lent_chroma[0] == 71 && lent_chroma[chroma_stride] == 73);
+    CFRelease(lent);
+    CHECK(IOSurfaceLookup(msg->id) == NULL);
+    puts("PASS IOSurface Mach port of a surface its sender has released");
 }
 
 int main(int argc, char **argv) {
