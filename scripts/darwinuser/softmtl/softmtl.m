@@ -44,6 +44,14 @@ static int tracing(void) { if (trace < 0) { const char *v = getenv("INIX_SOFTMTL
 + (Protocol *)proto;
 @end
 
+/* mo-4zvmmv: Metal's private protocols are named after the public one they extend (MTLDevice, MTLDeviceSPI), and a Swift caller casts to them: visionOS's
+ * backboardd stops at `device as! MTLDeviceSPI`. Every class here answers any message of them (a miss is logged and gives zero), so it says yes to that name. */
+static BOOL is_spi_of(Protocol *p, Protocol *pub)
+{
+    const char *a = protocol_getName(p), *b = protocol_getName(pub); size_t n = strlen(b);
+    return !strncmp(a, b, n) && !strcmp(a + n, "SPI");
+}
+
 @implementation INXObj
 + (Protocol *)proto { return @protocol(NSObject); }
 - (id)device { return _device; }
@@ -67,7 +75,7 @@ static int tracing(void) { if (trace < 0) { const char *v = getenv("INIX_SOFTMTL
     NSUInteger n = inv.methodSignature.methodReturnLength;
     if (n) { void *z = calloc(1, n < 16 ? 16 : n); [inv setReturnValue:z]; free(z); }
 }
-- (BOOL)conformsToProtocol:(Protocol *)p { return protocol_conformsToProtocol([[self class] proto], p) || [super conformsToProtocol:p]; }
+- (BOOL)conformsToProtocol:(Protocol *)p { return protocol_conformsToProtocol([[self class] proto], p) || is_spi_of(p, [[self class] proto]) || [super conformsToProtocol:p]; }
 - (BOOL)respondsToSelector:(SEL)s   /* 10.INIX-715: INIX_SOFTMTL_TRACE logs the selectors a caller checks for and this object does not answer */
 {
     BOOL r = [super respondsToSelector:s];
