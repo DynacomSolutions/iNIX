@@ -100,6 +100,7 @@ SIM_EXTRA_ENV="DXRUN_TASKTOKENS=1 LSHOST_QUIET=1 LSHOST_SINK=com.apple.metal.sim
     "$work/simgpu791" >"$evidence/iosurface.log" 2>&1 || { cat "$evidence/iosurface.log"; exit 1; }
 cat "$evidence/iosurface.log"
 for result in 'com.apple.metal.simulator bootstrap lookup' \
+    'IOSurface functions with no surface' \
     'IOSurface Mach port across simulator processes and Metal plane read/write' \
     'IOSurface XPC object across simulator processes' \
     'IOSurface Mach port of a surface its sender has released' \

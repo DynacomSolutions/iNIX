@@ -58,6 +58,19 @@ static uint8_t *check_planes(IOSurfaceRef surface) {
     return base + chroma_offset;
 }
 
+/* mo-4zvmmv: Apple's functions take a NULL surface: zero, no object, or kIOReturnBadArgument for a lock. The render servers call them for a surface that they could not get. */
+static void check_no_surface(void) {
+    IOSurfaceRef none = NULL;
+    CHECK(!IOSurfaceGetID(none) && !IOSurfaceGetWidth(none) && !IOSurfaceGetHeight(none) && !IOSurfaceGetPixelFormat(none) && !IOSurfaceGetAllocSize(none));
+    CHECK(!IOSurfaceGetBytesPerElement(none) && !IOSurfaceGetBytesPerRow(none) && !IOSurfaceGetElementWidth(none) && !IOSurfaceGetElementHeight(none));
+    CHECK(!IOSurfaceGetBaseAddress(none) && !IOSurfaceGetPlaneCount(none) && !IOSurfaceGetWidthOfPlane(none, 0) && !IOSurfaceGetBaseAddressOfPlane(none, 0));
+    CHECK(!IOSurfaceGetSeed(none) && !IOSurfaceGetUseCount(none) && !IOSurfaceIsInUse(none));
+    IOSurfaceIncrementUseCount(none);
+    IOSurfaceDecrementUseCount(none);
+    CHECK(IOSurfaceCreateMachPort(none) == MACH_PORT_NULL && !IOSurfaceCreateXPCObject(none) && !IOSurfaceCopyValue(none, kIOSurfaceName) && !IOSurfaceCopyAllValues(none));
+    CHECK((uint32_t)IOSurfaceLock(none, 0, NULL) == 0xe00002c2 && (uint32_t)IOSurfaceUnlock(none, 0, NULL) == 0xe00002c2);
+}
+
 /* mo-4zvmmv: a shared Metal texture (two slices, two levels). The SDK of the visionOS simulator marks these public names unavailable, and none has the handle's port calls. */
 @protocol shared_device <NSObject>
 - (id<MTLTexture>)newSharedTextureWithDescriptor:(MTLTextureDescriptor *)descriptor;
@@ -222,6 +235,9 @@ static void parent(const char *self) {
     CHECK(IOSurfaceLookupFromMachPort(MACH_PORT_NULL) == NULL);
     CHECK(IOSurfaceLookupFromXPCObject(NULL) == NULL);
     check_service();
+    check_no_surface();
+    puts("PASS IOSurface functions with no surface");
+
     mach_port_t receive = MACH_PORT_NULL;
     CHECK(mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &receive) == KERN_SUCCESS);
     CHECK(mach_port_insert_right(mach_task_self(), receive, receive, MACH_MSG_TYPE_MAKE_SEND) == KERN_SUCCESS);
