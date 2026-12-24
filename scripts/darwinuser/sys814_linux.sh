@@ -9,6 +9,7 @@
 #   posix-sem   sem_open, sem_wait, sem_trywait, sem_post, sem_close and sem_unlink as xnu answers them (mo-4zvmmv); dxrun had none, and visionOS's
 #               wakeboardd stopped. Run twice: with dxrun's run folder, and without one (no TMPDIR: the names are in /dev/shm)
 #   vm-anywhere vm_allocate finds room after freed ranges came into use again (mo-4zvmmv); dxrun answered KERN_NO_SPACE, and dyld then stopped watchOS's backboardd
+#   vm-read     mach_vm_read gives a copy out of line (mo-4zvmmv); dxrun answered MIG_BAD_ID, and the simulated devices then dropped the touches of a UI test
 #   userfolders dxrun makes the per-user folders only when missing, and writes nothing into a read-only root (script check, with the tempdir and ro-probe modes of the fixture):
 #               (a) two starts on a root of symlinks to DXROOT: the second changes nothing (inode and mtime of every folder), and a folder removed
 #               in between (C) is made again; (b) a root whose var is not writable (chmod 555 in a root of our own, the shared DXROOT is never changed):

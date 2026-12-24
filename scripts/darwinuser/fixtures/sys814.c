@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <sys/wait.h>
 #include <mach/mach.h>
+#include <mach/mach_vm.h>
 
 /* G9: IconServices opens a NIL path. xnu answers EFAULT; dxrun crashed in strcmp. The path is hidden from the compiler's nonnull check. */
 static int open_null(void)
@@ -245,6 +246,34 @@ static int vm_anywhere(void)
     return 0;
 }
 
+/* mo-4zvmmv: mach_vm_read gives a copy of the program's memory out of line, and an error for a range that is not mapped. dxrun had no such request (MIG_BAD_ID). The HID client
+ * library answers the event server's property requests with it: a virtual touchscreen had no usage page, and the watchOS and visionOS devices dropped each touch. */
+static int vm_read_copy(void)
+{
+    enum { N = 0x4000 * 3 };
+    vm_address_t src = 0;
+    if (vm_allocate(mach_task_self(), &src, N + 0x4000, VM_FLAGS_ANYWHERE)) { printf("sys814: vm-read FAIL no memory\n"); return 1; }
+    for (int i = 0; i < N; i++) ((unsigned char *)src)[i] = (unsigned char)(i * 7 + (i >> 8));
+    static const struct { int off; mach_msg_type_number_t n; } want[] = { { 0, 1 }, { 0, 0x4000 }, { 5, 5000 }, { 0x3ffe, 4 }, { 1, N - 1 } };
+    for (unsigned i = 0; i < sizeof want / sizeof *want; i++) {
+        vm_offset_t d = 0; mach_msg_type_number_t n = 0;
+        kern_return_t kr = mach_vm_read(mach_task_self(), src + (vm_address_t)want[i].off, want[i].n, &d, &n);
+        if (kr || n != want[i].n || !d || memcmp((void *)d, (void *)(src + (vm_address_t)want[i].off), n)) { printf("sys814: vm-read FAIL case %u gave %d, %u bytes\n", i, kr, n); return 1; }
+        ((unsigned char *)d)[0] ^= 0xff;   /* a copy: the source keeps its byte */
+        if (((unsigned char *)d)[0] == ((unsigned char *)src)[want[i].off]) { printf("sys814: vm-read FAIL case %u is no copy\n", i); return 1; }
+        if (vm_deallocate(mach_task_self(), d, n)) { printf("sys814: vm-read FAIL case %u deallocate\n", i); return 1; }
+    }
+    vm_offset_t d = 1; mach_msg_type_number_t n = 1;
+    kern_return_t kr = mach_vm_read(mach_task_self(), src, 0, &d, &n);
+    if (kr || d || n) { printf("sys814: vm-read FAIL size 0 gave %d, %u bytes\n", kr, n); return 1; }
+    vm_deallocate(mach_task_self(), src + N, 0x4000);
+    kr = mach_vm_read(mach_task_self(), src + N - 16, 32, &d, &n);
+    if (kr != KERN_INVALID_ADDRESS) { printf("sys814: vm-read FAIL a range without memory gave %d\n", kr); return 1; }
+    kr = mach_vm_read(mach_task_self(), src, 1ull << 32, &d, &n);
+    if (kr != KERN_INVALID_ARGUMENT) { printf("sys814: vm-read FAIL 4 GiB gave %d\n", kr); return 1; }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -258,6 +287,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "fsgetpath-root")) bad = fsgetpath_root();
     else if (!strcmp(m, "posix-sem")) bad = posix_sem();
     else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
+    else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;

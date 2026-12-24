@@ -1409,6 +1409,25 @@ void dx_reply_raw(u32 reply, u32 id, u32 *msg, u32 size)
     kreply(reply, q);
     dx_unlock(&ipc);
 }
+/* mo-4zvmmv: a copy of SZ bytes of this program at ADDR for an out-of-line reply, and a KERN_ code. The copy goes through a memory file: write(2) answers EFAULT for a
+ * range that the program cannot read, where a plain copy would stop it. The caller frees the copy with vm_deallocate, which rounds to 4 KiB pages as this does. */
+static int vm_read_copy(u64 addr, u64 sz, u64 *out)
+{
+    *out = 0;
+    if (sz >> 32) return KERN_INVALID_ARGUMENT; /* the reply's count has 32 bits */
+    if (!sz) return KERN_SUCCESS;
+    int m = (int)lsys2(L_memfd_create, "dxrun-vm-read", 1 /* MFD_CLOEXEC */);
+    if (m < 0) return KERN_RESOURCE_SHORTAGE;
+    u64 n = 0; long r = 1;
+    while (n < sz && (r = lsys3(L_write, m, addr + n, sz - n)) > 0) n += (u64)r;
+    int kr = n == sz ? KERN_SUCCESS : r == -14 /* EFAULT */ ? KERN_INVALID_ADDRESS : KERN_RESOURCE_SHORTAGE;
+    if (!kr) {
+        r = lsys6(L_mmap, 0, (sz + 0xfff) & ~0xffful, PROT_READ | PROT_WRITE, L_MAP_PRIVATE, m, 0);
+        if (r < 0 && r > -4096) kr = KERN_RESOURCE_SHORTAGE; else *out = (u64)r;
+    }
+    lsys1(L_close, m);
+    return kr;
+}
 /* Enqueue a kernel-made exception in its receiver format (IPC locked). */
 static void exception_enqueue(struct dx_port *p, const u32 *msg, u32 size)
 {
@@ -2452,6 +2471,15 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         u64 addr = *(u64 *)a, sz = *(u64 *)(a + 2);
         long rr = lsys3(L_mprotect, addr & ~0xffful, ((addr & 0xfff) + sz + 0xfff) & ~0xffful, vmprot(a[5] & 7));
         reply_rc(reply, id, rr ? KERN_PROTECTION_FAILURE : KERN_SUCCESS); return 0;
+    }
+    case 4804: { /* mach_vm_read(address, size) -> out-of-line data (mo-4zvmmv); IOHIDEventSystemClient answers each property request of the event server with it */
+        u64 ad, sz, buf = 0; memcpy(&ad, a, 8); memcpy(&sz, a + 2, 8);
+        int kr = vm_read_copy(ad, sz, &buf);
+        if (kr) { DX_TRACE(1, "dxrun: mach_vm_read 0x%lx size 0x%lx failed %d\n", ad, sz, kr); reply_rc(reply, id, kr); return 0; }
+        u32 m[14]; memset(m, 0, sizeof m);
+        m[0] = MSGH_COMPLEX; m[6] = 1; memcpy(m + 7, &buf, 8); m[9] = 1u << 8 | 1u << 24; m[10] = (u32)sz; /* out-of-line memory, virtual copy */
+        m[12] = 1; m[13] = (u32)sz; /* NDR, count */
+        dx_reply_raw(reply, id, m, sizeof m); return 0;
     }
     case 4807: { /* mach_vm_copy(source, size, dest); BOM storage grows its image with it */
         memmove((void *)*(u64 *)(a + 4), (void *)*(u64 *)a, *(u64 *)(a + 2));
