@@ -1,10 +1,11 @@
 #!/bin/bash
 # 14.789: Live Linux k3s-runners acceptance lane for VoiceOver XCUITests under dxrun.
 # Reuses INIX_SB_LSD_SEED and sb865_evict.py (same pattern as sim_accept466_linux.sh),
-# builds UIProbe.app and UITests.xctest from examples/xctest-probe/ (Tests/UITests.swift)
+# builds UIProbe.app (examples/xctest-probe/Host) and UITests.xctest (the test below)
 # for arm64-apple-ios-simulator with the consumer toolchain, and runs:
 #   python3 -I scripts/darwinuser/xcuitest_run.py --target ios --springboard --udid "$SB_UDID" \
-#     --host-app ... --xctest ... --check-voiceover --work ...
+#     --host-app ... --xctest ... --check-voiceover --require-test testVoiceOverNavigationAndAudit --work ...
+# mo-jd0wzg: nothing in this lane is tried a second time. The test waits for a state, then does each step once.
 # Usage: bash scripts/darwinuser/vo_share789_linux.sh OUT_DIR [EVIDENCE_DIR]
 set -euo pipefail
 
@@ -21,6 +22,9 @@ SB_UDID=5B865000-0000-4000-8000-000000000865
 TARGET=${INIX_SIM_TARGET:-arm64-apple-ios17.0-simulator}
 MIN_OS=${VO789_MIN_OS:-17.0}
 TIMEOUT=${VO789_TIMEOUT:-1350}
+# The time XCTest gives the test, and the time limit it hands to the accessibility audit. 600 s is Xcode's default. The lane had 180 s, and on a
+# busy runner the audit test alone took 175 s.
+TEST_TIMEOUT=${VO789_TEST_TIMEOUT:-600}
 LANE_T0=$(date +%s)
 
 . "$HERE/sb865_seed.sh"
@@ -41,7 +45,7 @@ evict_pid=
 
 save_evidence() {
   mkdir -p "$EVIDENCE" 2>/dev/null || return 0
-  for f in "$work/build.log" "$work/xcuitest.out" "$work/xcuitest-run/UITests.xctestconfiguration"; do
+  for f in "$work/build.log" "$work/xcuitest.out" "$work/verdict.txt" "$work/xcuitest-run/UITests.xctestconfiguration"; do
     [ -f "$f" ] && cp "$f" "$EVIDENCE/" 2>/dev/null || true
   done
   if [ -n "${SL:-}" ] && [ -d "$SL" ]; then
@@ -89,8 +93,64 @@ evict_pid=$!
 timeout "${SB865_EVICT_WAIT:-180}" tail --pid="$evict_pid" -f /dev/null 2>/dev/null \
   || echo "vo789: page cache evict still running: continuing"
 
-# 1. Build UIProbe.app, UITests.xctest (from examples/xctest-probe/Tests/UITests.swift), and xcconfig if absent.
+# 1. Build UIProbe.app, UITests.xctest, and xcconfig if absent.
 mkdir -p "$work/build" "$work/bundles" "$work/mc" "$work/cmc"
+
+# mo-jd0wzg: the lane has its own test. examples/xctest-probe/Tests/UITests.swift (2.INIX-506) measures on a Mac how many attempts
+# VoiceOver needs, so it tries again and hides errors. Here an attempt that fails is a fault, and it must fail the lane.
+cat > "$work/build/UITests.swift" <<'SWIFT'
+import XCTest
+
+// The app starts once, and each step runs once, when the state it needs is there:
+//   - A move needs a VoiceOver that has read the app. Before that it fails ("No speech available") or moves over the home screen.
+//     enable() does not wait for this: the lane turns VoiceOver on before the test, and then enable() returns at once.
+//     currentSpeech() returns the last phrase and moves nothing, so the test can ask for it until the phrase is one of the app.
+//     One start of the app means that the phrase cannot be left over from an earlier one.
+//   - The audit needs the app's accessibility server ("Invalid XCUIApplication" without it). VoiceOver reads the app through that
+//     server, so the audit comes after the moves.
+final class UITests: XCTestCase {
+    /// What VoiceOver says for the only element of the app, on a Mac too (docs/research/artifacts/inix-506-final.txt).
+    static let element = "Back button"
+    /// How long VoiceOver may need for the first phrase of the app, in seconds: half of the time that the test has (--test-timeout).
+    static let speechLimit: TimeInterval = 300
+
+    @MainActor
+    func testVoiceOverNavigationAndAudit() throws {
+        guard #available(iOS 27.0, *) else { return XCTFail("XCUIVoiceOverService needs the iOS 27.0 runtime") }
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "uk.co.dynacom.inix.uiprobe")
+        app.launch()
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        try voiceOver.enable()
+        print("INIX506 enable ok")
+
+        let start = Date()
+        var phrase = "nothing"
+        while !phrase.contains(Self.element) {
+            guard Date().timeIntervalSince(start) < Self.speechLimit else {
+                return XCTFail("VoiceOver did not read the app within \(Self.speechLimit) s. Its last phrase: \(phrase)")
+            }
+            Thread.sleep(forTimeInterval: 0.5)
+            if let output = try? voiceOver.currentSpeech() { phrase = output.utterance }
+        }
+        print("INIX506 VoiceOver read the app after \(Int(Date().timeIntervalSince(start))) s: \(phrase)")
+
+        let steps: [(name: String, run: @MainActor () throws -> XCUIVoiceOverService.Output)] = [
+            ("moveForward", voiceOver.moveForward), ("currentSpeech", voiceOver.currentSpeech), ("moveBackward", voiceOver.moveBackward),
+            ("moveIn", voiceOver.moveIn), ("moveOut", voiceOver.moveOut),
+        ]
+        for step in steps {
+            let output = try step.run()
+            print("INIX506 \(step.name): \(output)")
+            XCTAssertTrue(output.utterance.contains(Self.element), "\(step.name) left the app: \(output.utterance)")
+        }
+
+        try app.performAccessibilityAudit()
+        print("INIX506 audit default ok")
+        try voiceOver.disable()
+    }
+}
+SWIFT
 
 RESOURCES=
 if [ -n "${INIX_SWIFT_SDKS_PATH:-}" ] && [ -d "$INIX_SWIFT_SDKS_PATH/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift" ]; then
@@ -130,13 +190,13 @@ XCCONFIG=${INIX_XCCONFIG:-}
     -framework Foundation -framework UIKit \
     -o "$work/build/UIProbe"
 
-  # UI test bundle: UITests.xctest (examples/xctest-probe/Tests/UITests.swift).
+  # UI test bundle: UITests.xctest.
   "$INIX_SWIFT_BIN/swiftc" -target "$TARGET" -sdk "$INIX_SDK_IPHONESIMULATOR" -resource-dir "$RESOURCES" \
     -module-cache-path "$work/mc" -Xcc "-fmodules-cache-path=$work/cmc" \
     -swift-version 6 -parse-as-library \
     -F "$INIX_SIM_DEVELOPER/Library/Frameworks" -I "$INIX_SIM_DEVELOPER/usr/lib" \
     -module-name UITests -wmo -c \
-    "$REPO/examples/xctest-probe/Tests/UITests.swift" \
+    "$work/build/UITests.swift" \
     -o "$work/build/UITests.o"
 
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -fuse-ld=lld -mlinker-version=1000 -bundle \
@@ -316,10 +376,6 @@ t0=$(date +%s)
 rc=0
 OSLOG_JOB_ENV="DYLD_INSERT_LIBRARIES=$work/build/oslog_tap.dylib INIX_SOFTMTL_OSLOG=1"
 INIX_JOB_ENV_com_apple_VoiceOverTouch="$OSLOG_JOB_ENV INIX_SOFTMTL_OSLOG_BT=fallback" \
-SIMCTL_CHILD_INIX_VO_MAX_ATTEMPTS="${VO789_MAX_ATTEMPTS:-30}" \
-SIMCTL_CHILD_INIX_VO_RETRY_INTERVAL="${VO789_RETRY_INTERVAL:-4}" \
-SIMCTL_CHILD_INIX_AUDIT_MAX_ATTEMPTS="${VO789_AUDIT_MAX_ATTEMPTS:-15}" \
-SIMCTL_CHILD_INIX_AUDIT_RETRY_INTERVAL="${VO789_AUDIT_RETRY_INTERVAL:-5}" \
 python3 -I "$HERE/xcuitest_run.py" \
   --target ios \
   --springboard \
@@ -328,13 +384,16 @@ python3 -I "$HERE/xcuitest_run.py" \
   --xctest "$work/bundles/UITests.xctest" \
   --xcconfig "$XCCONFIG" \
   --check-voiceover \
+  --require-test testVoiceOverNavigationAndAudit \
   --timeout "$TIMEOUT" \
-  --test-timeout "${VO789_TEST_TIMEOUT:-180}" \
+  --test-timeout "$TEST_TIMEOUT" \
   --work "$work/xcuitest-run" \
   >"$work/xcuitest.out" 2>&1 || rc=$?
 
 echo "vo789: xcuitest_run rc $rc in $(( $(date +%s) - t0 )) s"
 cat "$work/xcuitest.out"
+device_log=$(find "$SL" -name 'launch-*.log' 2>/dev/null | head -n 1 || true)
+[ -z "$device_log" ] || python3 -I "$HERE/xcuitest787_verdict.py" "$device_log" "$work/xcuitest.out" | tee "$work/verdict.txt" || true
 if [ "$rc" -ne 0 ]; then
   launch_log=$(find "$SL" -name 'launch-*.log' 2>/dev/null | head -n 1 || true)
   if [ -n "$launch_log" ] && [ -f "$launch_log" ]; then
@@ -1096,6 +1155,7 @@ for line in simbridge_lines:
 PY
   fi
   echo "vo789: FAIL live VoiceOver XCUITest failed (rc $rc)" >&2
+  [ ! -s "$work/verdict.txt" ] || cat "$work/verdict.txt" >&2
   exit "$rc"
 fi
 
