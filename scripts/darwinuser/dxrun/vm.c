@@ -166,38 +166,37 @@ static u64 first_gap(u64 a, u64 size, u64 align)
     return a;
 }
 
+/* map in the lowest cached gap >= min_addr with room; -17 when no cached gap is left to try; valock held. Mappings that other code places (qemu, the kernel for a received
+ * message) fall into freed ranges too, so a cached gap can be in use again. Such an entry is stale and goes as a whole: the loop ends after VA_FREE_MAX rounds (mo-4zvmmv) */
+static long map_cached(u64 min_addr, u64 size, u64 align, int prot, int lflags, int fd, u64 off)
+{
+    u64 cand = 0;
+    for (int i; (i = va_free_find(min_addr, size, align, &cand)) >= 0; ) {
+        long r = try_at(cand, size, prot, lflags, fd, off);
+        if (r != -17) return r;
+        va_free[i] = va_free[--va_nfree];
+    }
+    return -17;
+}
+
 /* map size bytes (a multiple of 16 KiB) at the first free address >= hint aligned to align; returns the address or -errno */
 long dx_va_map(u64 hint, u64 size, u64 align, int prot, int lflags, int fd, u64 off)
 {
     if (align < 0x4000) align = 0x4000;
     dx_lock(&valock);
-    u64 min_addr = (hint && hint >= VA_LOW) ? hint : VA_LOW;
-    u64 cand = 0;
-    for (int ftry = 0; ftry < 4 && va_free_find(min_addr, size, align, &cand) >= 0; ftry++) {
-        long fr = try_at(cand, size, prot, lflags, fd, off);
-        if (fr >= 0 || fr < -4095) {
-            va_free_consume((u64)fr, (u64)fr + size);
-            dx_unlock(&valock);
-            return fr;
-        }
-        if (fr != -17) {
-            dx_unlock(&valock);
-            return fr;
-        }
-        va_free_consume(cand, cand + size);
+    long r = map_cached((hint && hint >= VA_LOW) ? hint : VA_LOW, size, align, prot, lflags, fd, off);
+    if (r != -17) {
+        if (r >= 0 || r < -4095) va_free_consume((u64)r, (u64)r + size);
+        dx_unlock(&valock);
+        return r;
     }
     u64 start = hint ? hint : cursor;
     if (start < VA_LOW) start = cursor;
     u64 a = (start + align - 1) & ~(align - 1);
-    long r = -12;
+    r = -12;
     for (int tries = 0; tries < 16 && a + size >= a && a + size <= VA_HIGH; tries++) {
         r = try_at(a, size, prot, lflags, fd, off);
         if (r >= 0 || r < -4095 || r != -17) break;
-        if (va_free_find(a, size, align, &cand) >= 0) {
-            a = cand;
-            va_free_consume(cand, cand + size);
-            continue;
-        }
         /* 12.INIX-693: under qemu-user the first look at /proc/self/maps is skipped and the next aligned range past this one is tried.
          * qemu 11.0.3 builds that file itself and failed inside it in trustdFileHelper ("QEMU internal SIGSEGV {code=MAPERR, addr=0x20}",
          * straight after an occupied first try for the 35 MB ICU data map). Later tries read the file as before. */

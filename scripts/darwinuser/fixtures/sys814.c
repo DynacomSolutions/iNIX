@@ -16,6 +16,7 @@
 #include <signal.h>
 #include <stdlib.h>
 #include <sys/wait.h>
+#include <mach/mach.h>
 
 /* G9: IconServices opens a NIL path. xnu answers EFAULT; dxrun crashed in strcmp. The path is hidden from the compiler's nonnull check. */
 static int open_null(void)
@@ -209,6 +210,41 @@ static int posix_sem(void)
 #undef WANT
 }
 
+/* mo-4zvmmv: vm_allocate(VM_FLAGS_ANYWHERE) finds room whatever the program freed before. The kernel places received out-of-line data. The program frees every second
+ * page of it and receives more, so the freed ranges are in use again. dxrun still took them for free ranges, spent its tries on them and answered KERN_NO_SPACE once the
+ * next address in line was taken too. dyld stops a process for that: watchOS's backboardd ended so. */
+struct ool_msg { mach_msg_header_t h; mach_msg_body_t b; mach_msg_ool_descriptor_t d; };
+static vm_address_t ool_page(mach_port_t p)
+{
+    static char page[0x4000] __attribute__((aligned(0x4000)));
+    struct { struct ool_msg m; mach_msg_trailer_t t; } r;
+    memset(&r, 0, sizeof r);
+    r.m.h.msgh_bits = MACH_MSGH_BITS_COMPLEX | MACH_MSGH_BITS(MACH_MSG_TYPE_MAKE_SEND, 0);
+    r.m.h.msgh_size = sizeof r.m; r.m.h.msgh_remote_port = p; r.m.b.msgh_descriptor_count = 1;
+    r.m.d.address = page; r.m.d.size = sizeof page; r.m.d.copy = MACH_MSG_PHYSICAL_COPY; r.m.d.type = MACH_MSG_OOL_DESCRIPTOR;
+    kern_return_t kr = mach_msg(&r.m.h, MACH_SEND_MSG | MACH_RCV_MSG, sizeof r.m, sizeof r, p, 0, MACH_PORT_NULL);
+    return kr ? 0 : (vm_address_t)r.m.d.address;
+}
+static int vm_anywhere(void)
+{
+    enum { N = 160, SZ = 0x4000 };
+    static vm_address_t held[N];
+    mach_port_t p;
+    if (mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &p)) { printf("sys814: vm-anywhere FAIL no port\n"); return 1; }
+    for (int i = 0; i < N; i++) if (!(held[i] = ool_page(p))) { printf("sys814: vm-anywhere FAIL message %d\n", i); return 1; }
+    for (int i = 0; i < N; i += 2) vm_deallocate(mach_task_self(), held[i], SZ);
+    for (int i = 0; i < N; i += 2) if (!(held[i] = ool_page(p))) { printf("sys814: vm-anywhere FAIL message %d again\n", i); return 1; }
+    for (int i = 0; i < 400; i++) {
+        vm_address_t a = 0, next;
+        kern_return_t kr = vm_allocate(mach_task_self(), &a, SZ, VM_FLAGS_ANYWHERE);
+        if (kr) { printf("sys814: vm-anywhere FAIL allocation %d gave %d\n", i, kr); return 1; }
+        *(volatile char *)a = 1;
+        next = a + SZ;   /* taken as well, or in use already */
+        vm_allocate(mach_task_self(), &next, SZ, VM_FLAGS_FIXED);
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -221,6 +257,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "iopolicy")) bad = iopolicy();
     else if (!strcmp(m, "fsgetpath-root")) bad = fsgetpath_root();
     else if (!strcmp(m, "posix-sem")) bad = posix_sem();
+    else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;
