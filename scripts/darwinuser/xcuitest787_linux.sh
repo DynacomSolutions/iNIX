@@ -69,7 +69,7 @@ SL=
 save_evidence() {
   local dest="$EVIDENCE/xcuitest787-$ONLY"
   mkdir -p "$dest" 2>/dev/null || return 0
-  for f in "$work/build.log" "$work/xcuitest.log"; do
+  for f in "$work/build.log" "$work/xcuitest.log" "$work/verdict.txt"; do
     [ -f "$f" ] && cp "$f" "$dest/" 2>/dev/null || true
   done
   if [ -n "$SL" ] && [ -d "$SL" ]; then
@@ -101,7 +101,15 @@ fail() {
   if [ -f "$work/xcuitest.log" ]; then
     tail -n 60 "$work/xcuitest.log" >&2 || true
   fi
+  [ ! -s "$work/verdict.txt" ] || cat "$work/verdict.txt" >&2
   exit 1
+}
+
+# mo-jd0wzg: name the first fault in the device log. It reports only, the result of the lane is that of xcuitest_run.py.
+verdict() {
+  local log
+  log=$(find "$SL" -name 'launch-*.log' 2>/dev/null | head -n 1 || true)
+  [ -z "$log" ] || python3 -I "$HERE/xcuitest787_verdict.py" "$log" "$work/xcuitest.log" | tee "$work/verdict.txt" || true
 }
 
 # Build a Swift resource directory matching scripts/xctest/run.py so swiftc finds
@@ -377,6 +385,7 @@ PY
     --require-test testLaunchByBundleId \
     --timeout "$TIMEOUT" \
     --work "$work/run" 2>&1 | tee "$work/xcuitest.log" || rc=$?
+  verdict
   [ "$rc" -eq 0 ] || fail "iOS xcuitest_run.py failed (rc $rc)"
   echo "xcuitest787 (ios): PASS in $(( $(date +%s) - LANE_T0 )) s"
   exit 0
@@ -504,6 +513,7 @@ python3 -I "$HERE/xcuitest_run.py" \
   --require-test testLaunchByBundleId \
   --timeout "$TIMEOUT" \
   --work "$work/run" 2>&1 | tee "$work/xcuitest.log" || rc=$?
+verdict
 if [ "$rc" -ne 0 ]; then
   echo "xcuitest787 (tvos): diagnostic listing of PineBoard and frontboard plists under $TVOS_SIMROOT" >&2
   find "$TVOS_SIMROOT" -maxdepth 5 -iname "*pineboard*" >&2 2>/dev/null || true
