@@ -2587,7 +2587,9 @@ def main(argv):
     exe = os.path.join(src, exe_name) if ((springboard and xcuitest and not by_shell) or (js in ("launchservices", "wkhost") and not springboard)) else os.path.join(app, exe_name)
 
     # the environment CoreSimulator gives a launched app (simctl.py sim_env and cmd_launch; oracle 41581646533)
-    plat = os.path.join(dxroot, "Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms", cat.get("platformDir", "iphoneos"))
+    # INIX_SIM_PLATFORM_DIR: CoreSimulator's folder of the platform, when it comes with the runtime (scripts/ci/simrt-inputs.sh) and not with the dxroot
+    plat = os.environ.get("INIX_SIM_PLATFORM_DIR") or os.path.join(
+        dxroot, "Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms", cat.get("platformDir", "iphoneos"))
     disp = os.path.join(data, "Library/Application Support/Simulator/extended_display.plist")
     lsock = "/private/var/tmp/com.apple.launchd.%s"
     rnd = lambda: uuid.uuid4().hex[:10]

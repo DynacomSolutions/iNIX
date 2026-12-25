@@ -5,6 +5,7 @@ No network and no Apple file. Cases:
   pins      each platform's asset id, dmg name and byte size equal the asset catalogue of the Xcode 27.1 image (docs/research/artifacts/inix-441-runtime-slices.json);
             the SIMBUILD of each equals the build that scripts/darwinuser/vmrtsim772.py sets for that platform; a pinned SHA-256 is 64 hex digits
   keys      the three keys are different, 32 hex digits, and a missing or wrong platform is refused
+  files     what the build puts beside each runtime: the test frameworks and CoreSimulator's folder of that platform and of no other one
   build     the build checks the dmg size and SHA-256 before it unpacks, leaves the shared cache unpatched, and warns about an unpinned SHA-256
   protect   with a stub oras: an artefact that has no 0.0.0-KEY tag gets it, one that has it is left alone; a platform with no artefact of its key is skipped with a message (no failure)
   unpinned  a build or push of a platform with no pinned SHA-256 fails on a default-branch run (no INIX_CI_PR_PREFIX), and goes on in a pull request run; a pinned platform is not refused
@@ -52,11 +53,21 @@ case("keys: 32 hex digits, all different", all(re.fullmatch(r"[0-9a-f]{32}", k) 
 case("keys: no platform is refused", sh("key").returncode == 2)
 case("keys: a wrong platform is refused", sh("key", env={"INIX_SIMRT_PLATFORM": "ios"}).returncode == 2)
 
+for p, (xcode, coresim) in {"tvos": ("AppleTVSimulator", "appletvos"), "watchos": ("WatchSimulator", "watchos"), "xros": ("XRSimulator", "xros")}.items():
+    r = sh("files", env={"INIX_SIMRT_PLATFORM": p, "INIX_SIMRT_ROOT": "/R"}); rows = [l.split("\t") for l in r.stdout.splitlines()]
+    src, dst = [x[1] for x in rows], [x[2] for x in rows]
+    case(f"files: {p} takes everything from its own platform folders", r.returncode == 0 and len(rows) > 1 and all(x[0] == "tree" for x in rows)
+         and all(x.startswith(f"/Applications/Xcode_27.1.app/Contents/Developer/Platforms/{xcode}.platform/Developer/") for x in src[:-1]) and src[-1].endswith(f"/Resources/Platforms/{coresim}/Library/Frameworks"), str(src))
+    case(f"files: {p} test frameworks in Developer/, the HID framework in Platform/", all(x.startswith("/R/root/Developer/") for x in dst[:-1]) and dst[-1] == "/R/root/Platform/Library/Frameworks", str(dst))
+case("files: no platform is refused", sh("files").returncode == 2)
+
 text = open(SH).read()
 i_size, i_sha, i_fetch = text.find('"$got" = "$SIZE"'), text.find('"$sum" = "$SHA"'), text.find('sh "$DU/fetchsim.sh"')
 case("build: size and SHA-256 are checked before the unpack", 0 < i_size < i_sha < i_fetch)
 case("build: the shared cache is left as Apple ships it", "FETCHSIM_NO_PATCH=1 ZZ=" in text and "simpatch" not in text.replace("(10.INIX-674)", ""))
 case("build: an unpinned SHA-256 is a WARNING line with the value", "WARNING $P $DMG sha256 $sum is not pinned yet" in text)
+case("build: every platform's test frameworks and HID framework are read and checked", 'files | SYSVOL_NAME=Data' in text and "Platform/Library/Frameworks/SimulatorHID.framework; do" in text
+     and '[ "$P" = tvos ]' not in text)
 case("build: its own artefact name for each platform (the iOS artefact and its key stay)", "NAME=inix-simrt-${P:-all}-inputs" in text)
 
 with tempfile.TemporaryDirectory(prefix="simrt918-") as t:
