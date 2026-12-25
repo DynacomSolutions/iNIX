@@ -518,6 +518,18 @@ long dx_pair_msg(int n, u64 *a)
     }
     return do_recvmsg((int)a[0], (struct d_msghdr *)a[1], (int)a[2], 0);
 }
+/* mo-4zvmmv: getsockname and getpeername on a connected socketpair, also without DXRUN_NET: xnu's sun_noname for both ends. Network.framework
+ * asks for both names before it takes a connected socket (nw_connection_create_with_connected_socket), and visionOS's apps reach the render
+ * server over one end of a socketpair that it wraps */
+long dx_pair_name(int n, u64 *a)
+{
+    u8 sa[128]; u32 sl = sizeof sa;
+    if (!a[1] || !a[2]) return -14; /* EFAULT */
+    long r = lsys3(n == DS_getsockname ? L_getsockname : L_getpeername, a[0], sa, &sl);
+    if (r < 0) return -dx_errno(r);
+    sa_out(sa, sl, (u8 *)a[1], (u32 *)a[2]);
+    return 0;
+}
 /* a Darwin sockaddr that stays on this host: 127/8, 0.0.0.0, ::1, ::, ::ffff:127/104 */
 static int loopback(const u8 *d, u32 len)
 {

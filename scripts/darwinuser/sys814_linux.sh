@@ -17,6 +17,8 @@
 #   boot-time   processes that start at different moments agree on CLOCK_MONOTONIC (mo-4zvmmv); dxrun's processes were up to 1 s apart
 #   token-path  proc_pidpath_audittoken names the program of a token's process (mo-4zvmmv); dxrun had no proc_info_extended_id, and visionOS's shell then
 #               could make no scene
+#   pair-names  getsockname and getpeername answer for a socketpair (mo-4zvmmv); without them Network.framework refuses a connected socket, and no visionOS app
+#               could join the render server's scene
 #   userfolders dxrun makes the per-user folders only when missing, and writes nothing into a read-only root (script check, with the tempdir and ro-probe modes of the fixture):
 #               (a) two starts on a root of symlinks to DXROOT: the second changes nothing (inode and mtime of every folder), and a folder removed
 #               in between (C) is made again; (b) a root whose var is not writable (chmod 555 in a root of our own, the shared DXROOT is never changed):

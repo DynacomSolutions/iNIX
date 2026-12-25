@@ -11,6 +11,7 @@
 #include <sys/attr.h>
 #include <sys/fsgetpath.h>
 #include <sys/resource.h>
+#include <sys/socket.h>
 #include <sys/sysctl.h>
 #include <dispatch/dispatch.h>
 #include <pthread.h>
@@ -436,6 +437,26 @@ static int token_path(void)
     return bad;
 }
 
+/* mo-4zvmmv: both names of both ends of a socketpair are xnu's sun_noname: 16 bytes, AF_UNIX, no path. A short buffer gets its part, and the length stays the whole one */
+static int pair_names(void)
+{
+    static const int type[] = { SOCK_STREAM, SOCK_DGRAM }; int bad = 0;
+    for (int i = 0; i < 2; i++) {
+        int sv[2];
+        if (socketpair(AF_UNIX, type[i], 0, sv)) { printf("sys814: pair-names FAIL socketpair errno %d\n", errno); return 1; }
+        for (int k = 0; k < 8; k++) {
+            unsigned char b[128], want[128]; socklen_t cap = k & 4 ? 2 : sizeof b, n = cap;
+            memset(b, 0xaa, sizeof b); memset(want, 0xaa, sizeof want); memset(want, 0, cap < 16 ? cap : 16); want[0] = 16; want[1] = AF_UNIX; errno = 0;
+            int r = (k & 2 ? getpeername : getsockname)(sv[k & 1], (struct sockaddr *)b, &n);
+            if (r || n != 16 || memcmp(b, want, sizeof b)) {
+                printf("sys814: pair-names FAIL type %d end %d %s, room for %d: %d errno %d length %d family %d\n", type[i], k & 1, k & 2 ? "peer" : "own", (int)cap, r, errno, (int)n, b[1]); bad = 1;
+            }
+        }
+        close(sv[0]); close(sv[1]);
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -454,6 +475,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else if (!strcmp(m, "timebase")) bad = timebase();
     else if (!strcmp(m, "token-path")) bad = token_path();
+    else if (!strcmp(m, "pair-names")) bad = pair_names();
     else if (!strcmp(m, "boot-time")) { bad = boot_time(argc > 2 ? argv[2] : NULL); if (argc > 2) return bad; }
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);

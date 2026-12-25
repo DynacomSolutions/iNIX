@@ -15,6 +15,7 @@ void dx_net_close(int fd);
 int dx_net_nosig(int fd);
 int dx_pair_fd(long fd);
 long dx_pair_msg(int n, u64 *a);
+long dx_pair_name(int n, u64 *a);
 long dx_necp_open(u64 *a);
 long dx_necp_client_action(u64 *a);
 
@@ -2485,8 +2486,8 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     case DS_getsockopt: case DS_setsockopt: case DS_getsockname: case DS_getpeername:
         if (dx.taskports && ux_sock((long)a[0])) return ux_call(n, a); /* 10.INIX-705: AF_UNIX only, under DXRUN_TASKPORTS */
         /* 10.INIX-750: libuv's uv__stream_open sets SO_OOBINLINE on a spawned child's stdio socketpair and fails the spawn (node's
-         * spawnSync: ENOSYS) on any error but ENOTSOCK and EINVAL; XNU accepts the option. Socket options only, as for send and receive */
-        if ((n == DS_getsockopt || n == DS_setsockopt) && dx_pair_fd((long)a[0])) return ux_call(n, a);
+         * spawnSync: ENOSYS) on any error but ENOTSOCK and EINVAL; XNU accepts the option. The two names of a pair: net.c dx_pair_name (mo-4zvmmv) */
+        if (dx_pair_fd((long)a[0])) return n == DS_getsockopt || n == DS_setsockopt ? ux_call(n, a) : dx_pair_name(n, a);
         { /* 10.INIX-750: a descriptor that is not a socket (pipe, file, tty): EBADF or ENOTSOCK, as on the Mac (tests/sockopt_not_socket.rs).
            * libuv sets SO_OOBINLINE on node's piped stdout and accepts ENOTSOCK */
             struct l_stat st;
